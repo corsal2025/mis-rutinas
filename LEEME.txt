@@ -1,0 +1,6 @@
+Mis rutinas (app instalable)
+1. Sube esta carpeta completa a un alojamiento con HTTPS (GitHub Pages, Netlify, Cloudflare Pages o tu VPS).
+2. Abre la direccion en Chrome del celular una vez, con internet.
+3. Menu de los tres puntos > Instalar aplicacion (o Agregar a la pantalla principal).
+Despues de la primera carga funciona sin internet. Los datos quedan en el celular.
+Si cambias de celular o borras los datos del navegador, usa Respaldo dentro de la app.
