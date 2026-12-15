@@ -82,7 +82,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .form textarea{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form .chk{flex-direction:row;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
-.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bigmode .run-name{font-size:2.8rem}.bigmode .run-presc{font-size:4rem}.bigmode .clock{font-size:8.5rem}.bigmode .phase{font-size:3.4rem}
+.bigmode .btn.big{min-height:88px;font-size:1.6rem}.bigmode .gifbox{max-width:300px}.bigmode .note{font-size:1.1rem}
 .chart{width:100%;height:auto;display:block}
 .chart text{fill:var(--mute);font-size:10px;font-family:var(--body)}
 .hist{display:flex;flex-direction:column}
@@ -161,9 +163,10 @@ const DEFAULT=[
 
 /* ---------- estado y guardado ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-let S={routines:null,weights:{},log:[],sessions:[]};
+let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
+S.opts=Object.assign({smart:false,suggest:true,big:false},S.opts||{});S.notes=S.notes||{};
 if(S.rounds){S.routines.forEach(d=>d.blocks.forEach(b=>{if(S.rounds[b.id]!==undefined)b.rounds=S.rounds[b.id]}));delete S.rounds}
 let dbDoc=null;
 function persist(){
@@ -176,7 +179,8 @@ function persist(){
   if(snap.exists && !(snap.metadata&&snap.metadata.fromCache)){
     const r=snap.data()||{};
     S={routines:r.routines||S.routines,weights:Object.assign({},S.weights,r.weights||{}),
-       log:(r.log&&r.log.length>=S.log.length)?r.log:S.log,sessions:r.sessions||S.sessions};
+       log:(r.log&&r.log.length>=S.log.length)?r.log:S.log,sessions:r.sessions||S.sessions,
+       notes:Object.assign({},S.notes,r.notes||{}),opts:Object.assign({},S.opts,r.opts||{})};
     if(!run)render();
   }
 }catch(e){}})();
@@ -242,6 +246,7 @@ function weekStrip(){
 let view={name:'home',day:null,edit:false,ex:null}, run=null;
 function render(){
   const a=$('#app');
+  document.body.classList.toggle('bigmode',!!(run&&S.opts.big));
   if(run){a.innerHTML=renderRun();return}
   const keep=window.scrollY;
   if(view.name==='day')a.innerHTML=renderDay(D()[view.day]);
@@ -260,7 +265,7 @@ function renderHome(){
       <div class="acts"><button class="btn" data-act="open" data-i="${i}">Ver rutina</button>
       <button class="btn primary" data-act="start" data-i="${i}">Entrenar</button></div></section>`}).join('')+
   `<button class="btn" data-act="newday">+ Nuevo día</button>
-  <div class="tools"><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button></div>
+  <div class="tools"><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button><button class="btn sm" data-act="settings">Ajustes</button></div>
   <p class="note">Los GIFs vienen de la base abierta free-exercise-db: dos posiciones que se alternan. Puedes poner tu propio GIF o video en cada ejercicio, desde Ver rutina → Editar.</p>`;
 }
 function renderDay(d){
@@ -286,6 +291,7 @@ function showDetail(id){
   sheet(`<div class="top"><h2>${E(it.es)}</h2><button class="btn ghost" data-act="close">Cerrar</button></div>${bigMedia(it)}
     <div class="run-presc" style="font-size:2rem">${E(presc(it))}</div>
     ${it.note?`<div class="note">${E(it.note)}</div>`:''}
+    ${S.notes[it.id]?`<div class="note"><b>Tu nota:</b> ${E(S.notes[it.id])}</div>`:''}
     ${!MED[it.id]&&m.db?`<div class="note">Referencia: ${E(m.db)}${m.approx?' <span class="warn">· referencial, no es exactamente el mismo ejercicio</span>':''}</div>`:''}
     ${MED[it.id]?'<div class="note">Mostrando tu GIF o video.</div>':''}`);
 }
@@ -446,8 +452,10 @@ function buildSteps(d){
   const st=[];
   d.blocks.forEach(b=>{
     if(b.t==='circuit'){const R=nRounds(b);for(let r=1;r<=R;r++)b.items.forEach((it,k)=>st.push({b,it,r,R,lab:b.title+(R>1?' · ronda '+r+' de '+R:''),rest:(k===b.items.length-1&&r<R)?b.rest:0}))}
-    else if(b.t==='strength')b.items.forEach(it=>{const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+' · serie '+s+' de '+n,rest:b.rest})});
-    else if(b.t==='warm')b.items.forEach(it=>{const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+(n>1?' · serie '+s+' de '+n:''),rest:s<n?60:0})});
+    else if(b.t==='strength')b.items.forEach(it=>{const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+' · serie '+s+' de '+n,rest:S.opts.smart?smartRest(it):b.rest})});
+    else if(b.t==='warm')b.items.forEach(it=>{
+      if(it.mob||/^movilidad/i.test(it.es)){MOB.forEach((m,k)=>st.push({b,it:{id:it.id+'-m'+k,es:'Movilidad: '+m[0].toLowerCase(),secs:30,note:m[1]},r:k+1,R:MOB.length,lab:b.title+' · movilidad '+(k+1)+' de '+MOB.length,rest:0}));return}
+      const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+(n>1?' · serie '+s+' de '+n:''),rest:s<n?60:0})});
     else if(b.t==='interval'){const R=nRounds(b);for(let r=1;r<=R;r++)st.push({b,it:Object.assign({},b.item,{interval:b}),r,R,lab:b.title+(R>1?' · '+r+' de '+R:''),rest:0})}
     else st.push({b,it:b.item,r:1,R:1,lab:b.title,rest:0});
   });
@@ -520,7 +528,7 @@ function renderRun(){
     <p class="note">Quedó guardado en tu historial.</p></section>
     <button class="btn primary big" data-act="exit">Volver al inicio</button>`}
   const s=cur(),it=s.it,n=run.steps.length;
-  const head=`<div class="top"><button class="btn ghost" data-act="exit">✕ Salir</button><span class="eyebrow">Paso ${run.k+1} de ${n}</span></div>
+  const head=`<div class="top"><button class="btn ghost" data-act="exit">✕ Salir</button><span class="eyebrow">Paso ${run.k+1} de ${n}</span><button class="btn ghost sm" data-act="togglebig" aria-label="Pantalla grande">Aa</button></div>
     <div class="prog"><i style="width:${(run.k/n)*100}%"></i></div>`;
   if(run.mode==='rest'){
     const nx=run.steps[run.k+1];
@@ -533,6 +541,9 @@ function renderRun(){
     <input id="kgin" inputmode="decimal" aria-label="Peso en kilos" value="${kgOf(it)===null?'':kgOf(it)}" placeholder="kg"><span class="note">kg</span>
     <button class="step-btn" data-act="kg" data-d="2.5" aria-label="Más peso">+</button></div>`:'';
   const rp=(it.reps&&!it.secs)?`<div class="kg"><button class="step-btn" data-act="rp" data-d="-1" aria-label="Menos repeticiones">−</button><span class="note">Reps hechas: <b id="rpv" style="color:var(--ink)">${run.reps!=null?run.reps:it.reps}</b></span><button class="step-btn" data-act="rp" data-d="1" aria-label="Más repeticiones">+</button></div>`:'';
+  const sg=suggest(it);
+  const sgh=sg?`<div class="card center"><div class="note">Completaste todas las repeticiones con ${kgOf(it)} kg en tus últimas 2 sesiones.</div><button class="btn sm primary" data-act="usesug" data-v="${sg}">Subir a ${sg} kg</button></div>`:'';
+  const nin=run.mode==='ready'?`<div class="form"><label>Tu nota para este ejercicio<input type="text" id="nin" data-id="${it.id}" value="${E(S.notes[it.id]||'')}" placeholder="Ej.: me dolió el hombro, bajar el peso"></label></div>`:'';
   let body;
   if(run.mode==='timing'){
     const ph=it.interval?it.interval.phases[Math.max(0,run.ph)]:null;
@@ -540,20 +551,38 @@ function renderRun(){
       <button class="btn big" data-act="done">Terminar ya</button>`;
   }else{
     const label=it.interval?'Iniciar '+fs(it.interval.total):timed?'Iniciar '+fs(it.secs):'Listo';
-    body=`<div class="run-presc">${E(presc(it).replace(/ · (\d+(\.\d+)? kg|peso \?)$/,'').replace(/^(\d+(\.\d+)? kg|peso \?)$/,''))||'&nbsp;'}</div>${kg}${rp}
+    body=`<div class="run-presc">${E(presc(it).replace(/ · (\d+(\.\d+)? kg|peso \?)$/,'').replace(/^(\d+(\.\d+)? kg|peso \?)$/,''))||'&nbsp;'}</div>${kg}${rp}${sgh}
       ${it.interval?`<div class="note center">${it.interval.phases.map(p=>p.s+' s '+p.n.toLowerCase()).join(' y ')}, durante ${fs(it.interval.total)}.</div>`:''}
       <button class="btn primary big" data-act="${timed?'timer':'done'}">${label}</button>
       <div class="pair"><button class="btn" data-act="prev" ${run.k?'':'disabled'}>Anterior</button><button class="btn" data-act="skip">Saltar</button></div>`;
   }
   return head+`<div class="eyebrow center">${E(s.lab)}</div>${bigMedia(it)}
-    <h2 class="run-name center">${E(it.es)}</h2>${it.note?`<div class="note center">${E(it.note)}</div>`:''}${body}`;
+    <h2 class="run-name center">${E(it.es)}</h2>${it.note?`<div class="note center">${E(it.note)}</div>`:''}${body}${nin}`;
 }
 
+/* ---------- extras: movilidad, descanso inteligente, sugerencia de carga ---------- */
+const MOB=[['Tobillo','Círculos de tobillo y flexión del pie, suaves y sin dolor.'],['Cadera','Círculos amplios de cadera o balanceo de pierna, controlado.'],['Hombros','Círculos de hombros hacia atrás y brazos en cruz.'],['Lumbar','Gato-camello lento en cuatro apoyos.'],['Escápulas','Junta y separa las escápulas con los brazos estirados.']];
+function smartRest(it){const r=it.reps||10;let s=r<=6?150:r<=10?90:60;if((kgOf(it)||0)>=80)s+=30;return s}
+function suggest(it){
+  if(!S.opts.suggest||!loadable(it)||!it.reps||it.secs)return null;
+  const cur=kgOf(it);if(!cur)return null;
+  const ses=S.log.filter(s=>(s.items||[]).some(x=>x.id===it.id)).slice(-2);
+  if(ses.length<2)return null;
+  for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
+  return Math.round((cur+2.5)*10)/10;
+}
+function settingsSheet(){
+  const c=k=>S.opts[k]?' checked':'';
+  sheet(`<div class="top"><h2>Ajustes</h2><button class="btn ghost" data-act="close">Cerrar</button></div><div class="form">
+  <label class="chk"><input type="checkbox" id="op-smart"${c('smart')}> Descanso inteligente en las series de fuerza: 150 s con 6 repeticiones o menos, 90 s hasta 10, 60 s con más, y 30 s extra desde 80 kg. Apagado usa el descanso de tu hoja.</label>
+  <label class="chk"><input type="checkbox" id="op-suggest"${c('suggest')}> Sugerir subir el peso 2,5 kg cuando completas todas las repeticiones con el mismo peso en tus últimas 2 sesiones.</label>
+  <label class="chk"><input type="checkbox" id="op-big"${c('big')}> Pantalla grande durante el entrenamiento (letras enormes para leer a distancia).</label></div>`);
+}
 /* ---------- respaldo ---------- */
 function backupSheet(){
   sheet(`<div class="top"><h2>Respaldo</h2><button class="btn ghost" data-act="close">Cerrar</button></div>
   <p class="note">Copia este texto y guárdalo (por ejemplo en tus notas). Para restaurar, pégalo abajo. No incluye tus GIFs o videos propios, que quedan en este dispositivo.</p>
-  <div class="form"><label>Tus datos<textarea id="bk-out" readonly>${E(JSON.stringify({v:2,routines:S.routines,weights:S.weights,log:S.log}))}</textarea></label>
+  <div class="form"><label>Tus datos<textarea id="bk-out" readonly>${E(JSON.stringify({v:2,routines:S.routines,weights:S.weights,log:S.log,notes:S.notes,opts:S.opts}))}</textarea></label>
   <button class="btn" data-act="copybk">Copiar</button><div class="note" id="bk-msg"></div>
   <label>Restaurar desde un respaldo<textarea id="bk-in" placeholder="Pega aquí el respaldo"></textarea></label>
   <button class="btn danger" data-act="restore">Restaurar (reemplaza lo actual)</button></div>`);
@@ -604,8 +633,11 @@ document.addEventListener('click',e=>{
   else if(a==='kg'){const it=cur().it,v=Math.max(0,Math.round(((kgOf(it)||0)+(+t.dataset.d))*10)/10);S.weights[it.id]=v;persist();$('#kgin').value=v}
   else if(a==='rp'){const it=cur().it,v=Math.max(0,(run.reps!=null?run.reps:it.reps)+(+t.dataset.d));run.reps=v;$('#rpv').textContent=v}
   else if(a==='backup'){backupSheet()}
+  else if(a==='settings'){settingsSheet()}
+  else if(a==='togglebig'){S.opts.big=!S.opts.big;persist();render()}
+  else if(a==='usesug'){const it=cur().it;S.weights[it.id]=+t.dataset.v;persist();render()}
   else if(a==='copybk'){const o=$('#bk-out');o.select();navigator.clipboard.writeText(o.value).then(()=>{$('#bk-msg').textContent='Copiado.'}).catch(()=>{$('#bk-msg').textContent='Selecciona el texto y cópialo a mano.'})}
-  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
+  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false},j.opts||{});persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
   else if(a==='import'){importSheet()}
   else if(a==='parse'){parsed=parseText($('#im-t').value);const p=$('#im-prev');
     p.innerHTML=parsed.length?`<div class="card tree">${treeHTML(parsed)}</div><div class="pair" style="margin-top:10px"><button class="btn primary" data-act="addparsed">Agregar como días nuevos</button><button class="btn danger" data-act="replaceparsed">Reemplazar todo</button></div><p class="note">Lo que salga sin GIF puedes arreglarlo en Editar.</p>`:'<p class="warn">No encontré ejercicios. Usa líneas como "-Sentadilla goblet (12 reps 20 kg)".</p>'}
@@ -614,6 +646,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',async e=>{
   if(e.target.id==='kgin'&&run){const it=cur().it,v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.weights[it.id]=v;persist()}}
+  if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
+  if(/^op-/.test(e.target.id)){S.opts[e.target.id.slice(3)]=e.target.checked;persist()}
   if(e.target.id==='ef-file'&&e.target.files[0]){
     const id=document.querySelector('[data-act=saveex]').dataset.id,f=e.target.files[0],n=$('#ef-fnote');
     if(f.size>8*1024*1024){n.textContent='Pesa más de 8 MB. Usa uno más liviano.';return}
