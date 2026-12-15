@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .strip{display:flex;justify-content:space-between;gap:6px}
 .strip div{flex:1;text-align:center;font-size:.75rem;color:var(--mute);font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}
 .strip i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:block}
+.strip small{font-size:.62rem;font-weight:500;opacity:.8;min-height:.8em}
 .strip i.on{background:var(--soft);border-color:var(--soft)}
 .strip div.today{color:var(--ink)}
 .form{display:flex;flex-direction:column;gap:10px}
@@ -172,7 +173,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
-S.opts=Object.assign({smart:false,suggest:true,big:false},S.opts||{});S.notes=S.notes||{};
+S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true},S.opts||{});S.notes=S.notes||{};
+S.body=S.body||[];S.plan=S.plan||{0:'d1',2:'d2',4:'d3'};
+function applyTheme(){const t=S.opts.theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+applyTheme();
 if(S.rounds){S.routines.forEach(d=>d.blocks.forEach(b=>{if(S.rounds[b.id]!==undefined)b.rounds=S.rounds[b.id]}));delete S.rounds}
 let dbDoc=null;
 function persist(){
@@ -186,7 +190,7 @@ function persist(){
     const r=snap.data()||{};
     S={routines:r.routines||S.routines,weights:Object.assign({},S.weights,r.weights||{}),
        log:(r.log&&r.log.length>=S.log.length)?r.log:S.log,sessions:r.sessions||S.sessions,
-       notes:Object.assign({},S.notes,r.notes||{}),opts:Object.assign({},S.opts,r.opts||{})};
+       notes:Object.assign({},S.notes,r.notes||{}),opts:Object.assign({},S.opts,r.opts||{}),body:(r.body&&r.body.length>=S.body.length)?r.body:S.body,plan:r.plan||S.plan};applyTheme();
     if(!run)render();
   }
 }catch(e){}})();
@@ -241,10 +245,15 @@ function dayLast(d){
   const a=S.log.filter(x=>x.day===d.id).map(x=>x.at).concat(S.sessions.filter(x=>x.day===d.id).map(x=>x.at));
   return a.length?new Date(Math.max(...a)).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}):'';
 }
+function todayCard(){
+  const dow=(new Date().getDay()+6)%7,id=S.plan[dow],i=D().findIndex(d=>d.id===id);
+  if(i<0)return `<div class="meta center">Hoy es descanso según tu plan (se cambia en Ajustes).</div>`;
+  return `<div class="meta center">Hoy toca: <b>${E(D()[i].name)}</b></div><button class="btn primary" data-act="start" data-i="${i}">Entrenar ${E(D()[i].name)}</button>`;
+}
 function weekStrip(){
   const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow).getTime();
   const done=new Set(S.log.concat(S.sessions).map(x=>Math.floor((x.at-mon)/864e5)).filter(i=>i>=0&&i<7));
-  return '<div class="strip">'+'LMXJVSD'.split('').map((l,i)=>`<div class="${i===dow?'today':''}"><i class="${done.has(i)?'on':''}"></i>${l}</div>`).join('')+'</div>'
+  return '<div class="strip">'+'LMXJVSD'.split('').map((l,i)=>`<div class="${i===dow?'today':''}"><i class="${done.has(i)?'on':''}"></i>${l}<small>${S.plan[i]?(D().find(d=>d.id===S.plan[i])||{name:''}).name.replace(/^Día /,'D'):'·'}</small></div>`).join('')+'</div>'
    +`<div class="meta center">${done.size} día${done.size===1?'':'s'} entrenado${done.size===1?'':'s'} esta semana</div>`;
 }
 
@@ -258,12 +267,13 @@ function render(){
   if(view.name==='day')a.innerHTML=renderDay(D()[view.day]);
   else if(view.name==='prog')a.innerHTML=renderProg();
   else if(view.name==='exprog')a.innerHTML=renderExProg(view.ex);
+  else if(view.name==='body')a.innerHTML=renderBody();
   else a.innerHTML=renderHome();
   window.scrollTo(0,view.keep?keep:0);view.keep=false;
 }
 function renderHome(){
   return `<div class="top"><div><div class="eyebrow">Entrenamiento</div><h1>Mis rutinas</h1></div></div>
-  <section class="card day-card">${weekStrip()}</section>`+
+  <section class="card day-card">${weekStrip()}${todayCard()}</section>`+
   D().map((d,i)=>{
     const n=d.blocks.reduce((c,b)=>c+(b.items?b.items.length:1),0), last=dayLast(d);
     return `<section class="card day-card"><div><h2>${E(d.name)}</h2><div class="meta">${E(d.sub)}</div></div>
@@ -271,7 +281,7 @@ function renderHome(){
       <div class="acts"><button class="btn" data-act="open" data-i="${i}">Ver rutina</button>
       <button class="btn primary" data-act="start" data-i="${i}">Entrenar</button></div></section>`}).join('')+
   `<button class="btn" data-act="newday">+ Nuevo día</button>
-  <div class="tools"><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button><button class="btn sm" data-act="settings">Ajustes</button></div>
+  <div class="tools"><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button><button class="btn sm" data-act="body">Cuerpo</button><button class="btn sm" data-act="settings">Ajustes</button><button class="btn sm" data-act="csv">Exportar CSV</button></div>
   <p class="note">Los GIFs vienen de la base abierta free-exercise-db: dos posiciones que se alternan. Puedes poner tu propio GIF o video en cada ejercicio, desde Ver rutina → Editar.</p>`;
 }
 function renderDay(d){
@@ -550,6 +560,8 @@ function renderRun(){
   const sg=suggest(it);
   const sgh=sg?`<div class="card center"><div class="note">Completaste todas las repeticiones con ${kgOf(it)} kg en tus últimas 2 sesiones.</div><button class="btn sm primary" data-act="usesug" data-v="${sg}">Subir a ${sg} kg</button></div>`:'';
   const nin=run.mode==='ready'?`<div class="form"><label>Tu nota para este ejercicio<input type="text" id="nin" data-id="${it.id}" value="${E(S.notes[it.id]||'')}" placeholder="Ej.: me dolió el hombro, bajar el peso"></label></div>`:'';
+  const ws=(S.opts.warm&&s.b.t==='strength'&&s.r===1&&run.mode==='ready')?warmSets(kgOf(it)):null;
+  const wsh=ws&&ws.length?`<div class="card center"><div class="eyebrow">Aproximación sugerida</div><div class="note">${ws.join(' · ')}</div></div>`:'';
   let body;
   if(run.mode==='timing'){
     const ph=it.interval?it.interval.phases[Math.max(0,run.ph)]:null;
@@ -557,7 +569,7 @@ function renderRun(){
       <button class="btn big" data-act="done">Terminar ya</button>`;
   }else{
     const label=it.interval?'Iniciar '+fs(it.interval.total):timed?'Iniciar '+fs(it.secs):'Listo';
-    body=`<div class="run-presc">${E(presc(it).replace(/ · (\d+(\.\d+)? kg|peso \?)$/,'').replace(/^(\d+(\.\d+)? kg|peso \?)$/,''))||'&nbsp;'}</div>${kg}${rp}${sgh}
+    body=`<div class="run-presc">${E(presc(it).replace(/ · (\d+(\.\d+)? kg|peso \?)$/,'').replace(/^(\d+(\.\d+)? kg|peso \?)$/,''))||'&nbsp;'}</div>${wsh}${kg}${rp}${sgh}
       ${it.interval?`<div class="note center">${it.interval.phases.map(p=>p.s+' s '+p.n.toLowerCase()).join(' y ')}, durante ${fs(it.interval.total)}.</div>`:''}
       <button class="btn primary big" data-act="${timed?'timer':'done'}">${label}</button>
       <div class="pair"><button class="btn" data-act="prev" ${run.k?'':'disabled'}>Anterior</button><button class="btn" data-act="skip">Saltar</button></div>`;
@@ -582,13 +594,50 @@ function settingsSheet(){
   sheet(`<div class="top"><h2>Ajustes</h2><button class="btn ghost" data-act="close">Cerrar</button></div><div class="form">
   <label class="chk"><input type="checkbox" id="op-smart"${c('smart')}> Descanso inteligente en las series de fuerza: 150 s con 6 repeticiones o menos, 90 s hasta 10, 60 s con más, y 30 s extra desde 80 kg. Apagado usa el descanso de tu hoja.</label>
   <label class="chk"><input type="checkbox" id="op-suggest"${c('suggest')}> Sugerir subir el peso 2,5 kg cuando completas todas las repeticiones con el mismo peso en tus últimas 2 sesiones.</label>
-  <label class="chk"><input type="checkbox" id="op-big"${c('big')}> Pantalla grande durante el entrenamiento (letras enormes para leer a distancia).</label></div>`);
+  <label class="chk"><input type="checkbox" id="op-big"${c('big')}> Pantalla grande durante el entrenamiento (letras enormes para leer a distancia).</label>
+  <label class="chk"><input type="checkbox" id="op-warm"${c('warm')}> Mostrar series de aproximación antes de la primera serie de fuerza.</label>
+  <label>Tema<select id="op-theme"><option value="auto"${S.opts.theme==='auto'?' selected':''}>Automático (el del teléfono)</option><option value="dark"${S.opts.theme==='dark'?' selected':''}>Oscuro</option><option value="light"${S.opts.theme==='light'?' selected':''}>Claro</option></select></label>
+  <div class="eyebrow">Plan semanal</div>
+  ${'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo'.split(',').map((n,i)=>`<label>${n}<select id="pl-${i}"><option value="">Descanso</option>${D().map(d=>`<option value="${E(d.id)}"${S.plan[i]===d.id?' selected':''}>${E(d.name)}</option>`).join('')}</select></label>`).join('')}
+  <p class="note">El plan solo se usa dentro de la app para decir qué toca hoy. No envía notificaciones: una app instalada de este tipo no puede avisarte de forma fiable con la app cerrada.</p></div>`);
+}
+/* ---------- cuerpo, aproximación, CSV ---------- */
+const BM={kg:['Peso','kg'],cintura:['Cintura','cm'],pecho:['Pecho','cm'],brazo:['Brazo','cm'],muslo:['Muslo','cm']};
+function renderBody(){
+  const m=view.m||'kg',pts=S.body.filter(x=>x[m]!==undefined).map(x=>({at:x.at,v:x[m]}));
+  const last=S.body[S.body.length-1]||{};
+  return `<div class="top"><button class="btn ghost" data-act="home">← Rutinas</button></div><div><div class="eyebrow">Medidas</div><h1>Cuerpo</h1></div>
+  <section class="card"><div class="acts">${Object.keys(BM).map(k=>`<button class="btn sm${k===m?' primary':''}" data-act="bodym" data-m="${k}">${BM[k][0]}</button>`).join('')}</div>
+  ${pts.length?chartSVG(pts,'v',BM[m][1]):'<p class="note">Sin datos de '+BM[m][0].toLowerCase()+' todavía.</p>'}</section>
+  <section class="card"><h2>Registrar hoy</h2><div class="form">
+  ${Object.keys(BM).map(k=>{const id={kg:'kg',cintura:'cin',pecho:'pec',brazo:'bra',muslo:'mus'}[k];return `<label>${BM[k][0]} (${BM[k][1]})<input id="bd-${id}" inputmode="decimal" placeholder="${last[k]!==undefined?last[k]:''}"></label>`}).join('')}
+  <button class="btn primary" data-act="bodysave">Guardar</button>${S.body.length?'<button class="btn sm" data-act="bodydel">Borrar el último registro</button>':''}</div></section>
+  ${S.body.length?`<section class="card"><div class="hist">${S.body.slice().reverse().slice(0,15).map(x=>`<div><span>${new Date(x.at).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'2-digit'})}</span><span>${Object.keys(BM).filter(k=>x[k]!==undefined).map(k=>BM[k][0]+' '+x[k]).join(' · ')}</span></div>`).join('')}</div></section>`:''}`;
+}
+function warmSets(kg){
+  if(!(kg>=30))return null;
+  const r=v=>Math.round(v/2.5)*2.5,fmt=v=>String(v).replace('.',',');
+  return [[.4,8],[.6,5],[.8,3]].map(([f,n])=>({kg:Math.max(20,r(kg*f)),n})).filter((x,i,a)=>x.kg<kg&&(i===0||x.kg>a[i-1].kg)).map(x=>`${fmt(x.kg)} kg × ${x.n}`);
+}
+function csvText(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['fecha','dia','ejercicio','kg','repeticiones']];
+  S.log.forEach(s=>(s.items||[]).forEach(x=>rows.push([new Date(s.at).toISOString().slice(0,10),s.dayName||'',x.es||'',x.kg||'',x.reps||''])));
+  rows.push([]);rows.push(['medidas','fecha','peso kg','cintura cm','pecho cm','brazo cm','muslo cm']);
+  S.body.forEach(b=>rows.push(['',new Date(b.at).toISOString().slice(0,10),b.kg,b.cintura,b.pecho,b.brazo,b.muslo]));
+  return rows.map(r=>r.map(q).join(',')).join('\n');
+}
+function csvSheet(){
+  sheet(`<div class="top"><h2>Exportar historial</h2><button class="btn ghost" data-act="close">Cerrar</button></div>
+  <p class="note">Una fila por serie registrada, más tus medidas. Se abre en Excel o Google Sheets.</p>
+  <div class="form"><button class="btn primary" data-act="csvdl">Descargar CSV</button><button class="btn" data-act="csvcp">Copiar texto</button><div class="note" id="csv-msg"></div>
+  <label>Contenido<textarea id="csv-out" readonly>${E(csvText())}</textarea></label></div>`);
 }
 /* ---------- respaldo ---------- */
 function backupSheet(){
   sheet(`<div class="top"><h2>Respaldo</h2><button class="btn ghost" data-act="close">Cerrar</button></div>
   <p class="note">Copia este texto y guárdalo (por ejemplo en tus notas). Para restaurar, pégalo abajo. No incluye tus GIFs o videos propios, que quedan en este dispositivo.</p>
-  <div class="form"><label>Tus datos<textarea id="bk-out" readonly>${E(JSON.stringify({v:2,routines:S.routines,weights:S.weights,log:S.log,notes:S.notes,opts:S.opts}))}</textarea></label>
+  <div class="form"><label>Tus datos<textarea id="bk-out" readonly>${E(JSON.stringify({v:2,routines:S.routines,weights:S.weights,log:S.log,notes:S.notes,opts:S.opts,body:S.body,plan:S.plan}))}</textarea></label>
   <button class="btn" data-act="copybk">Copiar</button><div class="note" id="bk-msg"></div>
   <label>Restaurar desde un respaldo<textarea id="bk-in" placeholder="Pega aquí el respaldo"></textarea></label>
   <button class="btn danger" data-act="restore">Restaurar (reemplaza lo actual)</button></div>`);
@@ -640,10 +689,19 @@ document.addEventListener('click',e=>{
   else if(a==='rp'){const it=cur().it,v=Math.max(0,(run.reps!=null?run.reps:it.reps)+(+t.dataset.d));run.reps=v;$('#rpv').textContent=v}
   else if(a==='backup'){backupSheet()}
   else if(a==='settings'){settingsSheet()}
+  else if(a==='body'){view={name:'body',m:view.m||'kg'};render()}
+  else if(a==='bodym'){view.m=t.dataset.m;render()}
+  else if(a==='bodysave'){const g=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isNaN(v)?undefined:v};
+    const o={at:Date.now(),kg:g('#bd-kg'),cintura:g('#bd-cin'),pecho:g('#bd-pec'),brazo:g('#bd-bra'),muslo:g('#bd-mus')};
+    if(Object.keys(o).filter(k=>k!=='at'&&o[k]!==undefined).length){S.body.push(o);S.body=S.body.slice(-400);persist();render()}}
+  else if(a==='bodydel'){S.body.pop();persist();render()}
+  else if(a==='csv'){csvSheet()}
+  else if(a==='csvdl'){const o=csvText(),b=new Blob(['\ufeff'+o],{type:'text/csv'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='mis-rutinas-historial.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  else if(a==='csvcp'){const o=$('#csv-out');o.select();navigator.clipboard.writeText(o.value).then(()=>{$('#csv-msg').textContent='Copiado.'}).catch(()=>{$('#csv-msg').textContent='Selecciona el texto y cópialo a mano.'})}
   else if(a==='togglebig'){S.opts.big=!S.opts.big;persist();render()}
   else if(a==='usesug'){const it=cur().it;S.weights[it.id]=+t.dataset.v;persist();render()}
   else if(a==='copybk'){const o=$('#bk-out');o.select();navigator.clipboard.writeText(o.value).then(()=>{$('#bk-msg').textContent='Copiado.'}).catch(()=>{$('#bk-msg').textContent='Selecciona el texto y cópialo a mano.'})}
-  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false},j.opts||{});persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
+  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
   else if(a==='import'){importSheet()}
   else if(a==='parse'){parsed=parseText($('#im-t').value);const p=$('#im-prev');
     p.innerHTML=parsed.length?`<div class="card tree">${treeHTML(parsed)}</div><div class="pair" style="margin-top:10px"><button class="btn primary" data-act="addparsed">Agregar como días nuevos</button><button class="btn danger" data-act="replaceparsed">Reemplazar todo</button></div><p class="note">Lo que salga sin GIF puedes arreglarlo en Editar.</p>`:'<p class="warn">No encontré ejercicios. Usa líneas como "-Sentadilla goblet (12 reps 20 kg)".</p>'}
@@ -653,6 +711,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   if(e.target.id==='kgin'&&run){const it=cur().it,v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.weights[it.id]=v;persist()}}
   if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
+  if(e.target.id==='op-theme'){S.opts.theme=e.target.value;applyTheme();persist();return}
+  if(/^pl-\d$/.test(e.target.id)){const i=+e.target.id.slice(3);if(e.target.value)S.plan[i]=e.target.value;else delete S.plan[i];persist();return}
   if(/^op-/.test(e.target.id)){S.opts[e.target.id.slice(3)]=e.target.checked;persist()}
   if(e.target.id==='ef-file'&&e.target.files[0]){
     const id=document.querySelector('[data-act=saveex]').dataset.id,f=e.target.files[0],n=$('#ef-fnote');
