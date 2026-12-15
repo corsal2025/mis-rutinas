@@ -174,7 +174,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
-S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true},S.opts||{});S.notes=S.notes||{};
+S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10},S.opts||{});S.notes=S.notes||{};
 S.body=S.body||[];S.plan=S.plan||{1:'d1',3:'d2',5:'d3'};
 if(JSON.stringify(S.plan)===JSON.stringify({0:'d1',2:'d2',4:'d3'}))S.plan={1:'d1',3:'d2',5:'d3'};
 function applyTheme(){const t=S.opts.theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
@@ -519,11 +519,13 @@ function finishRun(){
 function say(t){try{const ss=window.speechSynthesis;if(!ss)return;const u=new SpeechSynthesisUtterance(t),vs=ss.getVoices(),v=vs.find(x=>/^es[-_]CL/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;u.volume=1;ss.cancel();ss.speak(u)}catch(e){}}
 function startTimed(){
   try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
-  run.mode='prep';run.len=10;run.end=Date.now()+10000;run.last=-1;beep(660,150);render();
+  const pr=Math.max(0,Math.min(60,Math.round(+S.opts.prep)||0));
+  if(!pr){beginTiming();return}
+  run.mode='prep';run.len=pr;run.end=Date.now()+pr*1000;run.last=-1;beep(660,150);render();
 }
 function beginTiming(){
   const s=cur(),it=s.it;run.mode='timing';run.start=Date.now();
-  run.len=it.interval?it.interval.total:it.secs;run.end=run.start+run.len*1000;run.last=-1;run.ph=-1;beep(880,150);say('¡Comienza, perro culiao!');render();
+  run.len=it.interval?it.interval.total:it.secs;run.end=run.start+run.len*1000;run.last=-1;run.ph=-1;beep(880,150);if(S.opts.voice&&String(S.opts.voiceText||'').trim())say(String(S.opts.voiceText).trim());render();
 }
 function tick(){
   if(!run||run.done||run.mode==='ready')return;
@@ -614,6 +616,11 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-suggest"${c('suggest')}> Sugerir subir el peso 2,5 kg cuando completas todas las repeticiones con el mismo peso en tus últimas 2 sesiones.</label>
   <label class="chk"><input type="checkbox" id="op-big"${c('big')}> Pantalla grande durante el entrenamiento (letras enormes para leer a distancia).</label>
   <label class="chk"><input type="checkbox" id="op-warm"${c('warm')}> Mostrar series de aproximación antes de la primera serie de fuerza.</label>
+  <div class="eyebrow">Inicio de cada ejercicio con tiempo</div>
+  <label>Segundos de preparación (0 para empezar de inmediato)<input type="number" id="op-prep" inputmode="numeric" min="0" max="60" value="${Math.max(0,Math.min(60,Math.round(+S.opts.prep)||0))}"></label>
+  <label class="chk"><input type="checkbox" id="op-voice"${c('voice')}> Decir una frase en voz alta cuando termina la preparación.</label>
+  <label>Frase que dice la voz<input type="text" id="op-voiceText" maxlength="80" value="${E(S.opts.voiceText||'')}" placeholder="Ej.: ¡Vamos, a darle!"></label>
+  <button class="btn sm" data-act="testvoice">Probar voz</button>
   <label>Tema<select id="op-theme"><option value="auto"${S.opts.theme==='auto'?' selected':''}>Automático (el del teléfono)</option><option value="dark"${S.opts.theme==='dark'?' selected':''}>Oscuro</option><option value="light"${S.opts.theme==='light'?' selected':''}>Claro</option></select></label>
   <div class="eyebrow">Plan semanal</div>
   ${'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo'.split(',').map((n,i)=>`<label>${n}<select id="pl-${i}"><option value="">Descanso</option>${D().map(d=>`<option value="${E(d.id)}"${S.plan[i]===d.id?' selected':''}>${E(d.name)}</option>`).join('')}</select></label>`).join('')}
@@ -699,6 +706,7 @@ document.addEventListener('click',e=>{
   else if(a==='exit'){endRun()}
   else if(a==='done'){finishStep()}
   else if(a==='timer'){startTimed()}
+  else if(a==='testvoice'){const i=$('#op-voiceText');say((i&&i.value.trim())||'¡Comienza!')}
   else if(a==='cancelprep'){run.mode='ready';run.last=-1;render()}
   else if(a==='skip'){next();render()}
   else if(a==='prev'){run.k=Math.max(0,run.k-1);run.mode='ready';run.reps=null;render()}
@@ -720,7 +728,7 @@ document.addEventListener('click',e=>{
   else if(a==='togglebig'){S.opts.big=!S.opts.big;persist();render()}
   else if(a==='usesug'){const it=cur().it;S.weights[it.id]=+t.dataset.v;persist();render()}
   else if(a==='copybk'){const o=$('#bk-out');o.select();navigator.clipboard.writeText(o.value).then(()=>{$('#bk-msg').textContent='Copiado.'}).catch(()=>{$('#bk-msg').textContent='Selecciona el texto y cópialo a mano.'})}
-  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
+  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
   else if(a==='import'){importSheet()}
   else if(a==='parse'){parsed=parseText($('#im-t').value);const p=$('#im-prev');
     p.innerHTML=parsed.length?`<div class="card tree">${treeHTML(parsed)}</div><div class="pair" style="margin-top:10px"><button class="btn primary" data-act="addparsed">Agregar como días nuevos</button><button class="btn danger" data-act="replaceparsed">Reemplazar todo</button></div><p class="note">Lo que salga sin GIF puedes arreglarlo en Editar.</p>`:'<p class="warn">No encontré ejercicios. Usa líneas como "-Sentadilla goblet (12 reps 20 kg)".</p>'}
@@ -730,6 +738,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   if(e.target.id==='kgin'&&run){const it=cur().it,v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.weights[it.id]=v;persist()}}
   if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
+  if(e.target.id==='op-voiceText'){S.opts.voiceText=e.target.value.trim().slice(0,80);persist();return}
+  if(e.target.id==='op-prep'){const v=Math.round(+e.target.value);S.opts.prep=isNaN(v)?10:Math.max(0,Math.min(60,v));e.target.value=S.opts.prep;persist();return}
   if(e.target.id==='op-theme'){S.opts.theme=e.target.value;applyTheme();persist();return}
   if(/^pl-\d$/.test(e.target.id)){const i=+e.target.id.slice(3);if(e.target.value)S.plan[i]=e.target.value;else delete S.plan[i];persist();return}
   if(/^op-/.test(e.target.id)){S.opts[e.target.id.slice(3)]=e.target.checked;persist()}
