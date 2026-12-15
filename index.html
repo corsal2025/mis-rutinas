@@ -516,13 +516,24 @@ function finishRun(){
   S.log.push({at:Date.now(),day:run.d.id,dayName:run.d.name,dur:run.sum.dur,vol,items:run.rec.map(r=>{const o=Object.assign({},r);delete o.k;return o})});
   S.log=S.log.slice(-100);persist();beep(880,400);
 }
+function say(t){try{const ss=window.speechSynthesis;if(!ss)return;const u=new SpeechSynthesisUtterance(t),vs=ss.getVoices(),v=vs.find(x=>/^es[-_]CL/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;u.volume=1;ss.cancel();ss.speak(u)}catch(e){}}
 function startTimed(){
+  try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
+  run.mode='prep';run.len=10;run.end=Date.now()+10000;run.last=-1;beep(660,150);render();
+}
+function beginTiming(){
   const s=cur(),it=s.it;run.mode='timing';run.start=Date.now();
-  run.len=it.interval?it.interval.total:it.secs;run.end=run.start+run.len*1000;run.last=-1;run.ph=-1;beep(880,150);render();
+  run.len=it.interval?it.interval.total:it.secs;run.end=run.start+run.len*1000;run.last=-1;run.ph=-1;beep(880,150);say('¡Comienza, perro culiao!');render();
 }
 function tick(){
   if(!run||run.done||run.mode==='ready')return;
   const now=Date.now(),rem=Math.ceil((run.end-now)/1000),c=$('#clock');
+  if(run.mode==='prep'){
+    if(c)c.textContent=mmss(rem);
+    if(rem<=3&&rem>0&&run.last!==rem){run.last=rem;beep(660,120)}
+    if(rem<=0)beginTiming();
+    return;
+  }
   if(run.mode==='rest'){
     if(c)c.textContent=mmss(rem);
     if(rem<=3&&rem>0&&run.last!==rem){run.last=rem;beep(660,120)}
@@ -553,6 +564,11 @@ function renderRun(){
     return head+`<div class="eyebrow center">${E(s.lab)}</div><div class="phase rest">Descanso</div><div class="clock" id="clock">${mmss(Math.ceil((run.end-Date.now())/1000))}</div>
       <div class="card center"><div class="eyebrow">Sigue</div><div class="run-name" style="font-size:1.6rem">${E(nx.it.es)}</div><div class="note">${E(nx.lab)}</div></div>
       <div class="pair"><button class="btn" data-act="add15">+15 s</button><button class="btn primary" data-act="skiprest">Saltar descanso</button></div>`;
+  }
+  if(run.mode==='prep'){
+    return head+`<div class="eyebrow center">${E(s.lab)}</div>${bigMedia(it)}<h2 class="run-name center">${E(it.es)}</h2>
+      <div class="phase rest">Prepárate</div><div class="clock" id="clock">${mmss(Math.ceil((run.end-Date.now())/1000))}</div>
+      <button class="btn big" data-act="cancelprep">Cancelar</button>`;
   }
   const timed=!!(it.secs||it.interval);
   const kg=loadable(it)?`<div class="kg"><button class="step-btn" data-act="kg" data-d="-2.5" aria-label="Menos peso">−</button>
@@ -683,6 +699,7 @@ document.addEventListener('click',e=>{
   else if(a==='exit'){endRun()}
   else if(a==='done'){finishStep()}
   else if(a==='timer'){startTimed()}
+  else if(a==='cancelprep'){run.mode='ready';run.last=-1;render()}
   else if(a==='skip'){next();render()}
   else if(a==='prev'){run.k=Math.max(0,run.k-1);run.mode='ready';run.reps=null;render()}
   else if(a==='skiprest'){next();render()}
