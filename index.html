@@ -174,7 +174,8 @@ let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
 S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true},S.opts||{});S.notes=S.notes||{};
-S.body=S.body||[];S.plan=S.plan||{0:'d1',2:'d2',4:'d3'};
+S.body=S.body||[];S.plan=S.plan||{1:'d1',3:'d2',5:'d3'};
+if(JSON.stringify(S.plan)===JSON.stringify({0:'d1',2:'d2',4:'d3'}))S.plan={1:'d1',3:'d2',5:'d3'};
 function applyTheme(){const t=S.opts.theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 applyTheme();
 if(S.rounds){S.routines.forEach(d=>d.blocks.forEach(b=>{if(S.rounds[b.id]!==undefined)b.rounds=S.rounds[b.id]}));delete S.rounds}
