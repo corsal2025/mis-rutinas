@@ -35,6 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
 .day-card{display:flex;flex-direction:column;gap:10px}
 .meta{color:var(--mute);font-size:.9rem}
+.mtabs{display:flex;flex-wrap:wrap;gap:8px}.mtabs .btn{flex:1 1 auto;min-width:0;padding:6px 8px}
 .acts{display:flex;gap:10px}.acts .btn{flex:1}
 .last{font-size:.8rem;color:var(--soft);font-weight:600}
 .block{display:flex;flex-direction:column;gap:6px}
@@ -608,7 +609,7 @@ function renderBody(){
   const m=view.m||'kg',pts=S.body.filter(x=>x[m]!==undefined).map(x=>({at:x.at,v:x[m]}));
   const last=S.body[S.body.length-1]||{};
   return `<div class="top"><button class="btn ghost" data-act="home">← Rutinas</button></div><div><div class="eyebrow">Medidas</div><h1>Cuerpo</h1></div>
-  <section class="card"><div class="acts">${Object.keys(BM).map(k=>`<button class="btn sm${k===m?' primary':''}" data-act="bodym" data-m="${k}">${BM[k][0]}</button>`).join('')}</div>
+  <section class="card"><div class="mtabs">${Object.keys(BM).map(k=>`<button class="btn sm${k===m?' primary':''}" data-act="bodym" data-m="${k}">${BM[k][0]}</button>`).join('')}</div>
   ${pts.length?chartSVG(pts,'v',BM[m][1]):'<p class="note">Sin datos de '+BM[m][0].toLowerCase()+' todavía.</p>'}</section>
   <section class="card"><h2>Registrar hoy</h2><div class="form">
   ${Object.keys(BM).map(k=>{const id={kg:'kg',cintura:'cin',pecho:'pec',brazo:'bra',muslo:'mus'}[k];return `<label>${BM[k][0]} (${BM[k][1]})<input id="bd-${id}" inputmode="decimal" placeholder="${last[k]!==undefined?last[k]:''}"></label>`}).join('')}
