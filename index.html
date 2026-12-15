@@ -99,7 +99,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:.92rem}
 .tree{font-size:.88rem;display:flex;flex-direction:column;gap:6px}
 .tree b{font-family:var(--display);font-size:1.15rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.dog *{animation:none!important}}
+.dogbox{background:#14122b;border-radius:16px;padding:10px;text-align:center;margin:8px 0}.dog{width:100%;max-width:260px;height:auto}
+.dogall{animation:dbob .46s ease-in-out infinite}.head{animation:dhead .92s ease-in-out infinite;transform-origin:110px 120px}
+.armL{transform-origin:78px 150px;animation:darml .92s ease-in-out infinite alternate}.armR{transform-origin:142px 150px;animation:darmr .92s ease-in-out infinite alternate}
+.legL{animation:dleg .46s ease-in-out infinite}.legR{animation:dleg .46s ease-in-out infinite .23s}.tail{transform-origin:148px 170px;animation:dtail .23s ease-in-out infinite alternate}
+.lt{opacity:.7;animation:dlt 1.4s linear infinite}.lt.b{animation-delay:-.45s}.lt.c{animation-delay:-.9s}
+.nt{font-size:26px;fill:#ffe62b;opacity:0;animation:dnote 1.8s ease-out infinite}.n2{animation-delay:-.6s;fill:#2bf5ff}.n3{animation-delay:-1.2s;fill:#ff2bd6}
+@keyframes dbob{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+@keyframes dhead{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes darml{from{transform:rotate(0)}to{transform:rotate(155deg)}}
+@keyframes darmr{from{transform:rotate(-155deg)}to{transform:rotate(0)}}
+@keyframes dleg{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes dtail{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes dlt{0%{fill:#ff2bd6}33%{fill:#2bf5ff}66%{fill:#ffe62b}100%{fill:#ff2bd6}}
+@keyframes dnote{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap">
 
@@ -175,7 +189,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
-S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10},S.opts||{});S.notes=S.notes||{};
+S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true},S.opts||{});S.notes=S.notes||{};
 S.body=S.body||[];S.plan=S.plan||{1:'d1',3:'d2',5:'d3'};
 if(JSON.stringify(S.plan)===JSON.stringify({0:'d1',2:'d2',4:'d3'}))S.plan={1:'d1',3:'d2',5:'d3'};
 function applyTheme(){const t=S.opts.theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
@@ -488,12 +502,48 @@ let ac=null,wake=null,tickId=null;
 function beep(f,ms){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms>200?[200,80,200]:60)}catch(e){}}
 async function lock(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
+function roundLine(r,R,st,custom){
+  const fin=R>1&&r===R;
+  if(st==='arcade')return[fin?'Final round... Fight!':'Round '+r+'... Fight!','en'];
+  if(st==='es')return[fin?'Ronda final... ¡Pelea!':'Ronda '+r+'... ¡Pelea!','es'];
+  if(st==='custom'&&String(custom||'').trim())return[String(custom).replace(/\{n\}/g,r).replace(/\{total\}/g,R),'es'];
+  return null;
+}
+function roundCue(){
+  if(!run||run.done)return;const s=cur();if(!(s.R>1))return;
+  if(!((s.b.t==='circuit'&&s.it===s.b.items[0])||s.b.t==='interval'))return;
+  const l=roundLine(s.r,s.R,S.opts.roundStyle,S.opts.roundText);if(l){beep(330,200);say(l[0],l[1])}
+}
+let mus=null;
+function stopMusic(){if(!mus)return;clearInterval(mus.id);try{mus.a&&mus.a.pause()}catch(e){}try{mus.g&&mus.g.disconnect()}catch(e){}mus=null}
+function startMusic(){
+  stopMusic();
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}
+  if(MED['song-final']){try{const a=new Audio(MED['song-final'].url);a.play().catch(()=>{});mus={a};return}catch(e){}}
+  const g=ac.createGain();g.gain.value=.5;g.connect(ac.destination);
+  const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const sp=60/130/4,bass=[55,55,0,55,65.4,0,55,0,73.4,0,55,55,65.4,0,49,0];
+  let n=0,t=ac.currentTime+.05;const t0=t;
+  const noise=(tt,type,fq,d,v)=>{const o=ac.createBufferSource();o.buffer=nb;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=fq;const e=ac.createGain();e.gain.setValueAtTime(v,tt);e.gain.exponentialRampToValueAtTime(.001,tt+d);o.connect(f);f.connect(e);e.connect(g);o.start(tt);o.stop(tt+d)};
+  const sched=()=>{while(t<ac.currentTime+.15){const k=n%16;
+    if(k%4===0){const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);e.gain.setValueAtTime(1,t);e.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(e);e.connect(g);o.start(t);o.stop(t+.34)}
+    if(k%4===2)noise(t,'highpass',7000,.07,.35);
+    if(k===4||k===12)noise(t,'bandpass',1600,.14,.5);
+    if(bass[k]){const o=ac.createOscillator(),f=ac.createBiquadFilter(),e=ac.createGain();o.type='sawtooth';o.frequency.value=bass[k];f.type='lowpass';f.frequency.value=420;e.gain.setValueAtTime(.3,t);e.gain.exponentialRampToValueAtTime(.001,t+sp*.9);o.connect(f);f.connect(e);e.connect(g);o.start(t);o.stop(t+sp)}
+    n++;t+=sp;if(t-t0>26){stopMusic();return}}};
+  sched();mus={g,id:setInterval(sched,40)};
+}
+function finale(){
+  if(!S.opts.dog)return;
+  say('Are you ready?','en');startMusic();
+}
 function startRun(i){
   const d=D()[i];if(!d.blocks.length)return;
   run={d,i,steps:buildSteps(d),k:0,mode:'ready',end:0,start:0,len:0,last:-1,done:false,rec:[],t0:Date.now(),reps:null};
-  beep(1,1);lock();clearInterval(tickId);tickId=setInterval(tick,200);render();
+  beep(1,1);try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
+  lock();clearInterval(tickId);tickId=setInterval(tick,200);render();roundCue();
 }
-function endRun(){run=null;clearInterval(tickId);unlock();render()}
+function endRun(){stopMusic();try{speechSynthesis.cancel()}catch(e){}run=null;clearInterval(tickId);unlock();render()}
 function cur(){return run.steps[run.k]}
 function record(){
   const s=cur(),it=s.it;run.rec=run.rec.filter(r=>r.k!==run.k);
@@ -509,7 +559,7 @@ function finishStep(){
 }
 function next(){
   run.k++;run.mode='ready';run.last=-1;run.reps=null;
-  if(run.k>=run.steps.length)finishRun();
+  if(run.k>=run.steps.length)finishRun();else roundCue();
 }
 function finishRun(){
   run.done=true;
@@ -518,9 +568,9 @@ function finishRun(){
   run.rec.forEach(r=>{if(r.kg){const old=Math.max(0,...prev.filter(p=>p.id===r.id).map(p=>p.kg||0));if(old>0&&r.kg>old&&!prs.find(p=>p.id===r.id))prs.push({id:r.id,es:r.es,kg:r.kg,old})}});
   run.sum={dur:Math.max(1,Math.round((Date.now()-run.t0)/60000)),vol,prs,n:run.rec.length};
   S.log.push({at:Date.now(),day:run.d.id,dayName:run.d.name,dur:run.sum.dur,vol,items:run.rec.map(r=>{const o=Object.assign({},r);delete o.k;return o})});
-  S.log=S.log.slice(-100);persist();beep(880,400);
+  S.log=S.log.slice(-100);persist();beep(880,400);finale();
 }
-function say(t){try{const ss=window.speechSynthesis;if(!ss)return;const u=new SpeechSynthesisUtterance(t),vs=ss.getVoices(),v=vs.find(x=>/^es[-_]CL/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;u.volume=1;ss.cancel();ss.speak(u)}catch(e){}}
+function say(t,L){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),vs=ss.getVoices(),v=(L==='es'&&vs.find(x=>/^es[-_]CL/i.test(x.lang)))||vs.find(x=>new RegExp('^'+L,'i').test(x.lang));u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=1.05;u.volume=1;ss.cancel();ss.speak(u)}catch(e){}}
 function startTimed(){
   try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
   const pr=Math.max(0,Math.min(60,Math.round(+S.opts.prep)||0));
@@ -556,8 +606,29 @@ function tick(){
   const pb=$('#tprog');if(pb)pb.style.width=Math.min(100,(now-run.start)/(run.len*10))+'%';
   if(rem<=0){beep(990,400);finishStep()}
 }
+function dogHtml(){return `<div class="dogbox"><svg class="dog" viewBox="0 0 220 250" role="img" aria-label="Perrito bailando techno">
+  <circle class="lt a" cx="30" cy="40" r="26"/><circle class="lt b" cx="190" cy="50" r="22"/><circle class="lt c" cx="110" cy="20" r="16"/>
+  <text class="nt n1" x="170" y="120">♪</text><text class="nt n2" x="30" y="140">♫</text><text class="nt n3" x="190" y="170">♪</text>
+  <ellipse cx="110" cy="240" rx="70" ry="8" fill="#000" opacity=".35"/>
+  <g class="dogall">
+   <path class="tail" d="M148 170 q32 -8 26 -42" stroke="#c98f52" stroke-width="10" fill="none" stroke-linecap="round"/>
+   <rect class="legL" x="84" y="190" width="17" height="38" rx="8" fill="#c98f52"/><rect class="legR" x="119" y="190" width="17" height="38" rx="8" fill="#c98f52"/>
+   <ellipse cx="92" cy="230" rx="14" ry="7" fill="#7a4a22"/><ellipse cx="128" cy="230" rx="14" ry="7" fill="#7a4a22"/>
+   <ellipse cx="110" cy="168" rx="42" ry="40" fill="#c98f52"/><ellipse cx="110" cy="176" rx="26" ry="28" fill="#f0d9b5"/>
+   <g class="armL"><path d="M78 150 L56 192" stroke="#c98f52" stroke-width="13" stroke-linecap="round"/><circle cx="55" cy="194" r="8" fill="#7a4a22"/></g>
+   <g class="armR"><path d="M142 150 L164 192" stroke="#c98f52" stroke-width="13" stroke-linecap="round"/><circle cx="165" cy="194" r="8" fill="#7a4a22"/></g>
+   <g class="head">
+    <ellipse class="earL" cx="74" cy="84" rx="14" ry="28" fill="#7a4a22" transform="rotate(18 74 84)"/><ellipse class="earR" cx="146" cy="84" rx="14" ry="28" fill="#7a4a22" transform="rotate(-18 146 84)"/>
+    <circle cx="110" cy="100" r="40" fill="#c98f52"/><ellipse cx="110" cy="120" rx="24" ry="17" fill="#f0d9b5"/>
+    <ellipse cx="110" cy="112" rx="8" ry="6" fill="#2a1a10"/><path d="M98 124 q12 12 24 0" stroke="#2a1a10" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="132" rx="6" ry="8" fill="#ff7b9c"/>
+    <rect x="76" y="86" width="30" height="18" rx="8" fill="#111"/><rect x="114" y="86" width="30" height="18" rx="8" fill="#111"/><rect x="104" y="90" width="12" height="4" fill="#111"/>
+    <path d="M72 96 q38 -64 76 0" stroke="#2b2b3a" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="64" y="86" width="14" height="26" rx="6" fill="#ff2bd6"/><rect x="142" y="86" width="14" height="26" rx="6" fill="#ff2bd6"/>
+   </g>
+  </g></svg>
+  <button class="btn sm" data-act="stopmusic">Silenciar</button></div>`}
 function renderRun(){
   if(run.done){const m=run.sum;return `<div class="top"><div><div class="eyebrow">${E(run.d.name)}</div><h1>Sesión terminada</h1></div></div>
+    ${S.opts.dog?dogHtml():''}
     <section class="card center"><div class="run-presc">${m.dur}<small> min</small></div><div class="note">${run.steps.length} pasos${m.vol?' · volumen '+Math.round(m.vol)+' kg':''}</div>
     ${m.prs.length?`<div style="margin-top:10px"><div class="eyebrow">Récords de peso</div>${m.prs.map(p=>`<div><b>${E(p.es)}</b> ${p.kg} kg <span class="note">(antes ${p.old})</span></div>`).join('')}</div>`:''}
     <p class="note">Quedó guardado en tu historial.</p></section>
@@ -625,6 +696,15 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-voice"${c('voice')}> Decir una frase en voz alta cuando termina la preparación.</label>
   <label>Frase que dice la voz<input type="text" id="op-voiceText" maxlength="80" value="${E(S.opts.voiceText||'')}" placeholder="Ej.: ¡Vamos, a darle!"></label>
   <button class="btn sm" data-act="testvoice">Probar voz</button>
+  <div class="eyebrow">Entre rondas</div>
+  <label>Anuncio al empezar cada ronda<select id="op-roundStyle"><option value="none"${S.opts.roundStyle==='none'?' selected':''}>Ninguno</option><option value="arcade"${S.opts.roundStyle==='arcade'?' selected':''}>Arcade de peleas: "Round 2... Fight!"</option><option value="es"${S.opts.roundStyle==='es'?' selected':''}>En español: "Ronda 2... ¡Pelea!"</option><option value="custom"${S.opts.roundStyle==='custom'?' selected':''}>Mi propia frase</option></select></label>
+  <label>Tu frase de ronda (usa {n} para el número y {total} para el total)<input type="text" id="op-roundText" maxlength="80" value="${E(S.opts.roundText||'')}" placeholder="Ej.: Ronda {n} de {total}, ¡a darle!"></label>
+  <button class="btn sm" data-act="testround">Probar anuncio</button>
+  <div class="eyebrow">Al terminar la rutina</div>
+  <label class="chk"><input type="checkbox" id="op-dog"${c('dog')}> Perrito bailando techno con música (dice "Are you ready?" y suena un beat).</label>
+  <label>Tu propia canción para el final (archivo de audio de tu celular)<input type="file" id="op-songfile" accept="audio/*"></label>
+  <div class="note" id="op-songnote">${MED['song-final']?'Tienes una canción guardada en este dispositivo.':'Sin canción propia: suena el beat techno de la app.'}</div>
+  ${MED['song-final']?'<button class="btn sm" data-act="rmsong">Quitar mi canción</button>':''}
   <label>Tema<select id="op-theme"><option value="auto"${S.opts.theme==='auto'?' selected':''}>Automático (el del teléfono)</option><option value="dark"${S.opts.theme==='dark'?' selected':''}>Oscuro</option><option value="light"${S.opts.theme==='light'?' selected':''}>Claro</option></select></label>
   <div class="eyebrow">Plan semanal</div>
   ${'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo'.split(',').map((n,i)=>`<label>${n}<select id="pl-${i}"><option value="">Descanso</option>${D().map(d=>`<option value="${E(d.id)}"${S.plan[i]===d.id?' selected':''}>${E(d.name)}</option>`).join('')}</select></label>`).join('')}
@@ -711,6 +791,9 @@ document.addEventListener('click',e=>{
   else if(a==='done'){finishStep()}
   else if(a==='timer'){startTimed()}
   else if(a==='testvoice'){const i=$('#op-voiceText');say((i&&i.value.trim())||'¡Comienza!')}
+  else if(a==='testround'){const l=roundLine(2,3,($('#op-roundStyle')||{}).value||S.opts.roundStyle,($('#op-roundText')||{}).value||S.opts.roundText);if(l)say(l[0],l[1])}
+  else if(a==='rmsong'){mediaDel('song-final').then(()=>settingsSheet())}
+  else if(a==='stopmusic'){stopMusic()}
   else if(a==='cancelprep'){run.mode='ready';run.last=-1;render()}
   else if(a==='skip'){next();render()}
   else if(a==='prev'){run.k=Math.max(0,run.k-1);run.mode='ready';run.reps=null;render()}
@@ -732,7 +815,7 @@ document.addEventListener('click',e=>{
   else if(a==='togglebig'){S.opts.big=!S.opts.big;persist();render()}
   else if(a==='usesug'){const it=cur().it;S.weights[it.id]=+t.dataset.v;persist();render()}
   else if(a==='copybk'){const o=$('#bk-out');o.select();navigator.clipboard.writeText(o.value).then(()=>{$('#bk-msg').textContent='Copiado.'}).catch(()=>{$('#bk-msg').textContent='Selecciona el texto y cópialo a mano.'})}
-  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
+  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
   else if(a==='import'){importSheet()}
   else if(a==='parse'){parsed=parseText($('#im-t').value);const p=$('#im-prev');
     p.innerHTML=parsed.length?`<div class="card tree">${treeHTML(parsed)}</div><div class="pair" style="margin-top:10px"><button class="btn primary" data-act="addparsed">Agregar como días nuevos</button><button class="btn danger" data-act="replaceparsed">Reemplazar todo</button></div><p class="note">Lo que salga sin GIF puedes arreglarlo en Editar.</p>`:'<p class="warn">No encontré ejercicios. Usa líneas como "-Sentadilla goblet (12 reps 20 kg)".</p>'}
@@ -745,6 +828,9 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
   if(e.target.id==='op-voiceText'){S.opts.voiceText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-prep'){const v=Math.round(+e.target.value);S.opts.prep=isNaN(v)?10:Math.max(0,Math.min(60,v));e.target.value=S.opts.prep;persist();return}
+  if(e.target.id==='op-roundStyle'){S.opts.roundStyle=e.target.value;persist();return}
+  if(e.target.id==='op-roundText'){S.opts.roundText=e.target.value.trim().slice(0,80);persist();return}
+  if(e.target.id==='op-songfile'){const f=e.target.files[0],n=$('#op-songnote');if(!f)return;if(f.size>15*1024*1024){n.textContent='Pesa más de 15 MB. Usa uno más liviano.';return}n.textContent=(await mediaPut('song-final',f))?'Guardada en este dispositivo.':'No se pudo guardar en este navegador.';settingsSheet();return}
   if(e.target.id==='op-theme'){S.opts.theme=e.target.value;applyTheme();persist();return}
   if(/^pl-\d$/.test(e.target.id)){const i=+e.target.id.slice(3);if(e.target.value)S.plan[i]=e.target.value;else delete S.plan[i];persist();return}
   if(/^op-/.test(e.target.id)){S.opts[e.target.id.slice(3)]=e.target.checked;persist()}
