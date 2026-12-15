@@ -62,6 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .run-presc{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
 .run-presc small{font-size:1.2rem;color:var(--mute);font-weight:600}
 .kg{display:flex;align-items:center;gap:8px;justify-content:center}
+.kg select{height:44px;padding:0 14px;font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .kg input{width:7.5ch;height:48px;text-align:center;font:inherit;font-weight:700;font-size:1.2rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
 .note{color:var(--mute);font-size:.92rem}
 .clock{font-family:var(--display);font-size:5.5rem;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
@@ -215,6 +216,8 @@ const fs=n=>n>=60?(Math.floor(n/60)+' min'+(n%60?' '+n%60+' s':'')):n+' s';
 const mmss=n=>{n=Math.max(0,n);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
 const kgOf=it=>S.weights[it.id]!==undefined?S.weights[it.id]:(it.kg===undefined?null:it.kg);
 const loadable=it=>it.kg!==undefined;
+const EQ={barra:'Barra',maquina:'Máquina',disco:'Disco',banda:'Banda',kettlebell:'Kettlebell'};
+const eqOpts=v=>'<option value="">Tipo de peso</option>'+Object.keys(EQ).map(k=>`<option value="${k}"${v===k?' selected':''}>${EQ[k]}</option>`).join('');
 const nRounds=b=>b.rounds||1;
 const ALL=()=>D().flatMap(d=>d.blocks.flatMap(b=>b.items||[b.item]));
 function find(id){for(const d of D())for(const b of d.blocks){const a=b.items||[b.item];const i=a.findIndex(x=>x.id===id);if(i>=0)return{d,b,i,it:a[i],arr:b.items}}return null}
@@ -224,7 +227,7 @@ function presc(it){
   else if(it.reps)p.push(it.reps+' reps'+(it.side?' por lado':''));
   else if(it.sets)p.push(it.sets+' series');
   if(it.secs)p.push(fs(it.secs)+(it.limb?' por extremidad':''));
-  if(loadable(it)){const k=kgOf(it);p.push(k===null?'peso ?':k+' kg')}
+  if(loadable(it)){const k=kgOf(it);p.push(k===null?'peso ?':k+' kg');if(EQ[it.eq])p.push(EQ[it.eq])}
   return p.join(' · ');
 }
 function media(it,cls){
@@ -327,6 +330,7 @@ function exForm(it,isNew){
   <div class="two"><label>Series<input type="number" id="ef-sets" inputmode="numeric" value="${it.sets??''}"></label><label>Repeticiones<input type="number" id="ef-reps" inputmode="numeric" value="${it.reps??''}"></label></div>
   <div class="two"><label>Segundos<input type="number" id="ef-secs" inputmode="numeric" value="${it.secs??''}"></label><label>Peso (kg)<input type="number" id="ef-kg" inputmode="decimal" step="0.5" value="${it.kg??''}"></label></div>
   <label class="chk"><input type="checkbox" id="ef-w"${loadable(it)?' checked':''}> Lleva peso (aparece el control de kg)</label>
+  <label>Tipo de peso<select id="ef-eq">${eqOpts(it.eq)}</select></label>
   <label class="chk"><input type="checkbox" id="ef-side"${it.side?' checked':''}> Por lado</label>
   <label>Nota<textarea id="ef-note" style="min-height:70px;font-family:inherit;font-size:1rem">${E(it.note||'')}</textarea></label></div>
   <button class="btn primary big" data-act="saveex" data-id="${it.id}">Guardar</button>
@@ -337,7 +341,7 @@ function saveEx(id){
   it.es=($('#ef-es').value||'Ejercicio').trim();
   const g=$('#ef-gif').value;if(g)it.gif=g;else delete it.gif;
   for(const [k,i] of [['sets','ef-sets'],['reps','ef-reps'],['secs','ef-secs']]){const v=numOr(i);if(v===undefined)delete it[k];else it[k]=v}
-  if($('#ef-w').checked){const v=numOr('ef-kg');it.kg=v===undefined?null:v;delete S.weights[it.id]}else{delete it.kg;delete S.weights[it.id]}
+  if($('#ef-w').checked){const v=numOr('ef-kg');it.kg=v===undefined?null:v;delete S.weights[it.id];const q=$('#ef-eq').value;if(EQ[q])it.eq=q;else delete it.eq}else{delete it.kg;delete it.eq;delete S.weights[it.id]}
   if($('#ef-side').checked)it.side=true;else delete it.side;
   const n=$('#ef-note').value.trim();if(n)it.note=n;else delete it.note;
   delete it.free;persist();closeSheet();view.keep=true;render();
@@ -493,7 +497,7 @@ function endRun(){run=null;clearInterval(tickId);unlock();render()}
 function cur(){return run.steps[run.k]}
 function record(){
   const s=cur(),it=s.it;run.rec=run.rec.filter(r=>r.k!==run.k);
-  const r={k:run.k,id:it.id,es:it.es};const kg=kgOf(it);if(kg!==null&&loadable(it))r.kg=kg;
+  const r={k:run.k,id:it.id,es:it.es};const kg=kgOf(it);if(kg!==null&&loadable(it)){r.kg=kg;if(EQ[it.eq])r.eq=it.eq}
   if(it.reps&&!it.secs)r.reps=run.reps!=null?run.reps:it.reps;else if(it.secs&&!it.interval)r.secs=it.secs;
   run.rec.push(r);
 }
@@ -573,7 +577,7 @@ function renderRun(){
       <button class="btn big" data-act="cancelprep">Cancelar</button>`;
   }
   const timed=!!(it.secs||it.interval);
-  const kg=loadable(it)?`<div class="kg"><button class="step-btn" data-act="kg" data-d="-2.5" aria-label="Menos peso">−</button>
+  const kg=loadable(it)?`<div class="kg"><select id="eqin" aria-label="Tipo de peso">${eqOpts(it.eq)}</select></div><div class="kg"><button class="step-btn" data-act="kg" data-d="-2.5" aria-label="Menos peso">−</button>
     <input id="kgin" inputmode="decimal" aria-label="Peso en kilos" value="${kgOf(it)===null?'':kgOf(it)}" placeholder="kg"><span class="note">kg</span>
     <button class="step-btn" data-act="kg" data-d="2.5" aria-label="Más peso">+</button></div>`:'';
   const rp=(it.reps&&!it.secs)?`<div class="kg"><button class="step-btn" data-act="rp" data-d="-1" aria-label="Menos repeticiones">−</button><span class="note">Reps hechas: <b id="rpv" style="color:var(--ink)">${run.reps!=null?run.reps:it.reps}</b></span><button class="step-btn" data-act="rp" data-d="1" aria-label="Más repeticiones">+</button></div>`:'';
@@ -589,7 +593,7 @@ function renderRun(){
       <button class="btn big" data-act="done">Terminar ya</button>`;
   }else{
     const label=it.interval?'Iniciar '+fs(it.interval.total):timed?'Iniciar '+fs(it.secs):'Listo';
-    body=`<div class="run-presc">${E(presc(it).replace(/ · (\d+(\.\d+)? kg|peso \?)$/,'').replace(/^(\d+(\.\d+)? kg|peso \?)$/,''))||'&nbsp;'}</div>${wsh}${kg}${rp}${sgh}
+    body=`<div class="run-presc">${E(presc(it).replace(/ · (\d+(\.\d+)? kg|peso \?)( · [^·]+)?$/,'').replace(/^(\d+(\.\d+)? kg|peso \?)( · [^·]+)?$/,''))||'&nbsp;'}</div>${wsh}${kg}${rp}${sgh}
       ${it.interval?`<div class="note center">${it.interval.phases.map(p=>p.s+' s '+p.n.toLowerCase()).join(' y ')}, durante ${fs(it.interval.total)}.</div>`:''}
       <button class="btn primary big" data-act="${timed?'timer':'done'}">${label}</button>
       <div class="pair"><button class="btn" data-act="prev" ${run.k?'':'disabled'}>Anterior</button><button class="btn" data-act="skip">Saltar</button></div>`;
@@ -737,6 +741,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',async e=>{
   if(e.target.id==='kgin'&&run){const it=cur().it,v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){S.weights[it.id]=v;persist()}}
+  if(e.target.id==='eqin'&&run){const it=cur().it,v=e.target.value;if(EQ[v])it.eq=v;else delete it.eq;persist();render();return}
   if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
   if(e.target.id==='op-voiceText'){S.opts.voiceText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-prep'){const v=Math.round(+e.target.value);S.opts.prep=isNaN(v)?10:Math.max(0,Math.min(60,v));e.target.value=S.opts.prep;persist();return}
