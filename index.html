@@ -592,7 +592,7 @@ function pickVoice(L){
   for(const re of tiers){const v=vs.find(x=>re.test(x.lang));if(v)return v}
   return null;
 }
-function say(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||((L==='es'&&S.opts.male&&!S.opts.voiceName&&v&&!isMale(v))?.8:1);u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
+function say(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||((L==='es'&&S.opts.male&&!S.opts.voiceName&&v&&!isMale(v))?.65:1);u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
 function sfx(id){try{if(MED[id]){const a=new Audio(MED[id].url);a.play().catch(()=>{})}}catch(e){}}
 function startTimed(){
   try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
@@ -711,12 +711,16 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-function voiceBox(){
-  let vs=[];try{vs=(speechSynthesis.getVoices()||[]).filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
+const APPV='16-dic c';
+function voiceInner(){
+  let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
-  const note=!vs.length?'Tu celular no informó voces en español. Se usará la voz que traiga por defecto.':(cl?'Tu celular tiene voz en español de Chile. ':'Tu celular no trae voz en español de Chile. ')+(cur?'Se usa: '+E(cur.name)+' ('+E(cur.lang)+')'+(S.opts.male&&!S.opts.voiceName&&!isMale(cur)?', que no parece de hombre: se le baja el tono':'')+'. ':'')+'La app no puede saber el sexo de una voz; lo adivina por el nombre. Si no suena bien, elige otra abajo.';
-  return `<label class="chk"><input type="checkbox" id="op-male"${S.opts.male?' checked':''}> Preferir voz de hombre.</label><label>Voz en español<select id="op-voiceName"><option value="">Automática (Chile primero)</option>${vs.map(v=>`<option value="${E(v.name)}"${S.opts.voiceName===v.name?' selected':''}>${E(v.name)} · ${E(v.lang)}</option>`).join('')}</select></label><div class="note">${note}</div>`;
+  const note=!all.length?'Tu navegador no entregó ninguna voz todavía. Toca "Buscar voces de nuevo" o espera unos segundos; si sigue en cero, la app usa la voz por defecto del celular y no puede cambiarla desde aquí.':(!vs.length?'Tu celular tiene '+all.length+' voces pero ninguna en español: la app usa la voz por defecto.':(cl?'Hay voz en español de Chile. ':'No hay voz en español de Chile. ')+(cur?'Se usa: '+E(cur.name)+' ('+E(cur.lang)+')'+(S.opts.male&&!S.opts.voiceName&&!isMale(cur)?', que no parece de hombre: se le baja el tono':'')+'. ':'')+'La app no puede saber el sexo de una voz; lo adivina por el nombre.');
+  return `<label class="chk"><input type="checkbox" id="op-male"${S.opts.male?' checked':''}> Preferir voz de hombre.</label><label>Voz en español<select id="op-voiceName"><option value="">Automática (hombre y Chile primero)</option>${vs.map(v=>`<option value="${E(v.name)}"${S.opts.voiceName===v.name?' selected':''}>${E(v.name)} · ${E(v.lang)}</option>`).join('')}</select></label><div class="note">${note} Voces del celular: ${all.length} (${vs.length} en español).</div><button class="btn sm" data-act="rescanvoices">Buscar voces de nuevo</button>`;
 }
+function voiceBox(){return '<div id="voicebox">'+voiceInner()+'</div>'}
+function refreshVoiceBox(){const el=$('#voicebox');if(el)el.innerHTML=voiceInner()}
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',refreshVoiceBox)}catch(e){}
 function settingsSheet(){
   const c=k=>S.opts[k]?' checked':'';
   sheet(`<div class="top"><h2>Ajustes</h2><button class="btn ghost" data-act="close">Cerrar</button></div><div class="form">
@@ -749,6 +753,7 @@ function settingsSheet(){
   <label>Tema<select id="op-theme"><option value="auto"${S.opts.theme==='auto'?' selected':''}>Automático (el del teléfono)</option><option value="dark"${S.opts.theme==='dark'?' selected':''}>Oscuro</option><option value="light"${S.opts.theme==='light'?' selected':''}>Claro</option></select></label>
   <div class="eyebrow">Plan semanal</div>
   ${'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo'.split(',').map((n,i)=>`<label>${n}<select id="pl-${i}"><option value="">Descanso</option>${D().map(d=>`<option value="${E(d.id)}"${S.plan[i]===d.id?' selected':''}>${E(d.name)}</option>`).join('')}</select></label>`).join('')}
+  <p class="note">Versión de la app: ${APPV}</p>
   <p class="note">El plan solo se usa dentro de la app para decir qué toca hoy. No envía notificaciones: una app instalada de este tipo no puede avisarte de forma fiable con la app cerrada.</p></div>`);
 }
 /* ---------- cuerpo, aproximación, CSV ---------- */
@@ -833,6 +838,7 @@ document.addEventListener('click',e=>{
   else if(a==='timer'){startTimed()}
   else if(a==='testvoice'){const i=$('#op-voiceText');say((i&&i.value.trim())||'¡Comienza!')}
   else if(a==='testround'){const l=roundLine(2,3,($('#op-roundStyle')||{}).value||S.opts.roundStyle,($('#op-roundText')||{}).value||S.opts.roundText);if(($('#op-roundStyle')||{}).value==='file')sfx('round-sfx');else if(l)say(l[0],l[1],false,l[2])}
+  else if(a==='rescanvoices'){try{speechSynthesis.getVoices()}catch(e){}refreshVoiceBox();setTimeout(refreshVoiceBox,1200)}
   else if(a==='rmroundsfx'){mediaDel('round-sfx').then(()=>settingsSheet())}
   else if(a==='rmsong'){mediaDel('song-final').then(()=>settingsSheet())}
   else if(a==='stopmusic'){stopMusic()}
