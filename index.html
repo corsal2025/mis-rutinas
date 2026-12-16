@@ -515,7 +515,7 @@ async function lock(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.re
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 function roundLine(r,R,st,custom){
   const fin=R>1&&r===R;
-  if(st==='arcade')return[fin?'Final round... Fight!':'Round '+r+'... Fight!','en'];
+  if(st==='arcade')return[fin?'Final round... Fight!':'Round '+r+'... Fight!','en',{pitch:.5,rate:.8}];
   if(st==='es')return[fin?'Ronda final... ¡Pelea!':'Ronda '+r+'... ¡Pelea!','es'];
   if(st==='custom'&&String(custom||'').trim())return[String(custom).replace(/\{n\}/g,r).replace(/\{total\}/g,R),'es'];
   return null;
@@ -523,7 +523,8 @@ function roundLine(r,R,st,custom){
 function roundCue(){
   if(!run||run.done)return;const s=cur();if(!(s.R>1))return;
   if(!((s.b.t==='circuit'&&s.it===s.b.items[0])||s.b.t==='interval'))return;
-  const l=roundLine(s.r,s.R,S.opts.roundStyle,S.opts.roundText);if(l){beep(330,200);say(l[0],l[1])}
+  if(S.opts.roundStyle==='file'){if(MED['round-sfx']){beep(330,150);sfx('round-sfx')}return}
+  const l=roundLine(s.r,s.R,S.opts.roundStyle,S.opts.roundText);if(l){beep(330,200);say(l[0],l[1],false,l[2])}
 }
 let mus=null;
 function stopMusic(){if(!mus)return;clearInterval(mus.id);try{mus.a&&mus.a.pause()}catch(e){}try{mus.g&&mus.g.disconnect()}catch(e){}mus=null}
@@ -581,7 +582,16 @@ function finishRun(){
   S.log.push({at:Date.now(),day:run.d.id,dayName:run.d.name,dur:run.sum.dur,vol,items:run.rec.map(r=>{const o=Object.assign({},r);delete o.k;return o})});
   S.log=S.log.slice(-100);persist();beep(880,400);finale();
 }
-function say(t,L,q){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),vs=ss.getVoices(),v=(L==='es'&&vs.find(x=>/^es[-_]CL/i.test(x.lang)))||vs.find(x=>new RegExp('^'+L,'i').test(x.lang));u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=1.05;u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
+function pickVoice(L){
+  const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices();
+  if(L==='es'){
+    if(S.opts.voiceName){const v=vs.find(x=>x.name===S.opts.voiceName);if(v)return v}
+    for(const re of [/^(es|spa)[-_](CL|CHL)/i,/^es[-_]419/i,/^es[-_](US|MX|AR|CO|PE|VE|UY)/i,/^(es|spa)/i]){const v=vs.find(x=>re.test(x.lang));if(v)return v}
+    return null}
+  return vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null;
+}
+function say(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||1;u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
+function sfx(id){try{if(MED[id]){const a=new Audio(MED[id].url);a.play().catch(()=>{})}}catch(e){}}
 function startTimed(){
   try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
   const pr=Math.max(0,Math.min(60,Math.round(+S.opts.prep)||0));
@@ -699,6 +709,12 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
+function voiceBox(){
+  let vs=[];try{vs=(speechSynthesis.getVoices()||[]).filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
+  const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
+  const note=!vs.length?'Tu celular no informó voces en español. Se usará la voz que traiga por defecto.':cl?'Tu celular tiene voz en español de Chile; se usa automáticamente.':'Tu celular no trae voz en español de Chile. Se usa la más cercana'+(cur?' ('+E(cur.name)+', '+E(cur.lang)+')':'')+'. Puedes elegir otra abajo.';
+  return `<label>Voz en español<select id="op-voiceName"><option value="">Automática (Chile primero)</option>${vs.map(v=>`<option value="${E(v.name)}"${S.opts.voiceName===v.name?' selected':''}>${E(v.name)} · ${E(v.lang)}</option>`).join('')}</select></label><div class="note">${note}</div>`;
+}
 function settingsSheet(){
   const c=k=>S.opts[k]?' checked':'';
   sheet(`<div class="top"><h2>Ajustes</h2><button class="btn ghost" data-act="close">Cerrar</button></div><div class="form">
@@ -707,6 +723,7 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-big"${c('big')}> Pantalla grande durante el entrenamiento (letras enormes para leer a distancia).</label>
   <label class="chk"><input type="checkbox" id="op-warm"${c('warm')}> Mostrar series de aproximación antes de la primera serie de fuerza.</label>
   <div class="eyebrow">Inicio de cada ejercicio con tiempo</div>
+  ${voiceBox()}
   <label class="chk"><input type="checkbox" id="op-coach"${c('coach')}> Voz en los cronómetros: cuenta "tres, dos, uno" antes de empezar, y avisa "mitad" y "diez segundos".</label>
   <label>Segundos de preparación (0 para empezar de inmediato)<input type="number" id="op-prep" inputmode="numeric" min="0" max="60" value="${Math.max(0,Math.min(60,Math.round(+S.opts.prep)||0))}"></label>
   <label class="chk"><input type="checkbox" id="op-voice"${c('voice')}> Decir una frase en voz alta cuando termina la preparación.</label>
@@ -715,7 +732,10 @@ function settingsSheet(){
   <div class="eyebrow">Pesos</div>
   <label>Peso de tu barra en kg (para calcular los discos por lado)<input type="number" id="op-bar" inputmode="decimal" step="0.5" min="0" value="${S.opts.bar}"></label>
   <div class="eyebrow">Entre rondas</div>
-  <label>Anuncio al empezar cada ronda<select id="op-roundStyle"><option value="none"${S.opts.roundStyle==='none'?' selected':''}>Ninguno</option><option value="arcade"${S.opts.roundStyle==='arcade'?' selected':''}>Arcade de peleas: "Round 2... Fight!"</option><option value="es"${S.opts.roundStyle==='es'?' selected':''}>En español: "Ronda 2... ¡Pelea!"</option><option value="custom"${S.opts.roundStyle==='custom'?' selected':''}>Mi propia frase</option></select></label>
+  <label>Anuncio al empezar cada ronda<select id="op-roundStyle"><option value="none"${S.opts.roundStyle==='none'?' selected':''}>Ninguno</option><option value="arcade"${S.opts.roundStyle==='arcade'?' selected':''}>Arcade de peleas: "Round 2... Fight!"</option><option value="es"${S.opts.roundStyle==='es'?' selected':''}>En español: "Ronda 2... ¡Pelea!"</option><option value="custom"${S.opts.roundStyle==='custom'?' selected':''}>Mi propia frase</option><option value="file"${S.opts.roundStyle==='file'?' selected':''}>Mi propio sonido (archivo de audio)</option></select></label>
+  <label>Tu sonido de ronda (archivo de audio de tu celular, para la opción "Mi propio sonido")<input type="file" id="op-roundfile" accept="audio/*"></label>
+  <div class="note" id="op-roundnote">${MED['round-sfx']?'Tienes un sonido de ronda guardado en este dispositivo.':'Sin sonido propio guardado.'}</div>
+  ${MED['round-sfx']?'<button class="btn sm" data-act="rmroundsfx">Quitar mi sonido</button>':''}
   <label>Tu frase de ronda (usa {n} para el número y {total} para el total)<input type="text" id="op-roundText" maxlength="80" value="${E(S.opts.roundText||'')}" placeholder="Ej.: Ronda {n} de {total}, ¡a darle!"></label>
   <button class="btn sm" data-act="testround">Probar anuncio</button>
   <div class="eyebrow">Al terminar la rutina</div>
@@ -810,7 +830,8 @@ document.addEventListener('click',e=>{
   else if(a==='done'){finishStep()}
   else if(a==='timer'){startTimed()}
   else if(a==='testvoice'){const i=$('#op-voiceText');say((i&&i.value.trim())||'¡Comienza!')}
-  else if(a==='testround'){const l=roundLine(2,3,($('#op-roundStyle')||{}).value||S.opts.roundStyle,($('#op-roundText')||{}).value||S.opts.roundText);if(l)say(l[0],l[1])}
+  else if(a==='testround'){const l=roundLine(2,3,($('#op-roundStyle')||{}).value||S.opts.roundStyle,($('#op-roundText')||{}).value||S.opts.roundText);if(($('#op-roundStyle')||{}).value==='file')sfx('round-sfx');else if(l)say(l[0],l[1],false,l[2])}
+  else if(a==='rmroundsfx'){mediaDel('round-sfx').then(()=>settingsSheet())}
   else if(a==='rmsong'){mediaDel('song-final').then(()=>settingsSheet())}
   else if(a==='stopmusic'){stopMusic()}
   else if(a==='cancelprep'){run.mode='ready';run.last=-1;render()}
@@ -848,6 +869,8 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='op-voiceText'){S.opts.voiceText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-prep'){const v=Math.round(+e.target.value);S.opts.prep=isNaN(v)?10:Math.max(0,Math.min(60,v));e.target.value=S.opts.prep;persist();return}
   if(e.target.id==='op-bar'){const v=parseFloat(String(e.target.value).replace(',','.'));S.opts.bar=isNaN(v)?20:Math.max(0,Math.min(60,v));e.target.value=S.opts.bar;persist();return}
+  if(e.target.id==='op-voiceName'){if(e.target.value)S.opts.voiceName=e.target.value;else delete S.opts.voiceName;persist();say('¡Hola! Esta es mi voz.');return}
+  if(e.target.id==='op-roundfile'){const f=e.target.files[0],n=$('#op-roundnote');if(!f)return;if(f.size>5*1024*1024){n.textContent='Pesa más de 5 MB. Usa uno más corto.';return}n.textContent=(await mediaPut('round-sfx',f))?'Guardado en este dispositivo.':'No se pudo guardar en este navegador.';settingsSheet();return}
   if(e.target.id==='op-roundStyle'){S.opts.roundStyle=e.target.value;persist();return}
   if(e.target.id==='op-roundText'){S.opts.roundText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-songfile'){const f=e.target.files[0],n=$('#op-songnote');if(!f)return;if(f.size>15*1024*1024){n.textContent='Pesa más de 15 MB. Usa uno más liviano.';return}n.textContent=(await mediaPut('song-final',f))?'Guardada en este dispositivo.':'No se pudo guardar en este navegador.';settingsSheet();return}
