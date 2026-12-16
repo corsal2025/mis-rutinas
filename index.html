@@ -191,7 +191,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
-S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true},S.opts||{});S.notes=S.notes||{};
+S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true},S.opts||{});S.notes=S.notes||{};
 S.body=S.body||[];S.plan=S.plan||{1:'d1',3:'d2',5:'d3'};
 if(JSON.stringify(S.plan)===JSON.stringify({0:'d1',2:'d2',4:'d3'}))S.plan={1:'d1',3:'d2',5:'d3'};
 function applyTheme(){const t=S.opts.theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
@@ -582,15 +582,17 @@ function finishRun(){
   S.log.push({at:Date.now(),day:run.d.id,dayName:run.d.name,dur:run.sum.dur,vol,items:run.rec.map(r=>{const o=Object.assign({},r);delete o.k;return o})});
   S.log=S.log.slice(-100);persist();beep(880,400);finale();
 }
+const MALE_RE=/\b(jorge|diego|juan|carlos|pablo|enrique|miguel|raul|raúl|andres|andrés|antonio|alberto|felipe|pedro|luis|jose|josé|sergio|ricardo|fernando|javier|manuel|mateo|tomas|tomás|rodrigo|gabriel|nicolas|nicolás|francisco|alex|daniel|david|fred|mark|guy|james|tom|thomas|oliver|arthur|aaron|gordon|rishi|lee|reed|ralph|eddy|albert|bruce|junior|ryan)\b|male|hombre|masculin|[-_]m\d|\bm\d{2}\b/i,FEM_RE=/female|femenin|mujer|[-_]f\d|\bf\d{2}\b/i;
+const isMale=v=>!!v&&!FEM_RE.test(v.name)&&MALE_RE.test(v.name);
 function pickVoice(L){
   const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices();
-  if(L==='es'){
-    if(S.opts.voiceName){const v=vs.find(x=>x.name===S.opts.voiceName);if(v)return v}
-    for(const re of [/^(es|spa)[-_](CL|CHL)/i,/^es[-_]419/i,/^es[-_](US|MX|AR|CO|PE|VE|UY)/i,/^(es|spa)/i]){const v=vs.find(x=>re.test(x.lang));if(v)return v}
-    return null}
-  return vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null;
+  const tiers=L==='es'?[/^(es|spa)[-_](CL|CHL)/i,/^es[-_]419/i,/^es[-_](US|MX|AR|CO|PE|VE|UY)/i,/^(es|spa)/i]:[/^en[-_]US/i,/^en/i];
+  if(L==='es'&&S.opts.voiceName){const v=vs.find(x=>x.name===S.opts.voiceName);if(v)return v}
+  if(L!=='es'||S.opts.male){for(const re of tiers){const v=vs.find(x=>re.test(x.lang)&&isMale(x));if(v)return v}}
+  for(const re of tiers){const v=vs.find(x=>re.test(x.lang));if(v)return v}
+  return null;
 }
-function say(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||1;u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
+function say(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||((L==='es'&&S.opts.male&&!S.opts.voiceName&&v&&!isMale(v))?.8:1);u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
 function sfx(id){try{if(MED[id]){const a=new Audio(MED[id].url);a.play().catch(()=>{})}}catch(e){}}
 function startTimed(){
   try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
@@ -712,8 +714,8 @@ function suggest(it){
 function voiceBox(){
   let vs=[];try{vs=(speechSynthesis.getVoices()||[]).filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
-  const note=!vs.length?'Tu celular no informó voces en español. Se usará la voz que traiga por defecto.':cl?'Tu celular tiene voz en español de Chile; se usa automáticamente.':'Tu celular no trae voz en español de Chile. Se usa la más cercana'+(cur?' ('+E(cur.name)+', '+E(cur.lang)+')':'')+'. Puedes elegir otra abajo.';
-  return `<label>Voz en español<select id="op-voiceName"><option value="">Automática (Chile primero)</option>${vs.map(v=>`<option value="${E(v.name)}"${S.opts.voiceName===v.name?' selected':''}>${E(v.name)} · ${E(v.lang)}</option>`).join('')}</select></label><div class="note">${note}</div>`;
+  const note=!vs.length?'Tu celular no informó voces en español. Se usará la voz que traiga por defecto.':(cl?'Tu celular tiene voz en español de Chile. ':'Tu celular no trae voz en español de Chile. ')+(cur?'Se usa: '+E(cur.name)+' ('+E(cur.lang)+')'+(S.opts.male&&!S.opts.voiceName&&!isMale(cur)?', que no parece de hombre: se le baja el tono':'')+'. ':'')+'La app no puede saber el sexo de una voz; lo adivina por el nombre. Si no suena bien, elige otra abajo.';
+  return `<label class="chk"><input type="checkbox" id="op-male"${S.opts.male?' checked':''}> Preferir voz de hombre.</label><label>Voz en español<select id="op-voiceName"><option value="">Automática (Chile primero)</option>${vs.map(v=>`<option value="${E(v.name)}"${S.opts.voiceName===v.name?' selected':''}>${E(v.name)} · ${E(v.lang)}</option>`).join('')}</select></label><div class="note">${note}</div>`;
 }
 function settingsSheet(){
   const c=k=>S.opts[k]?' checked':'';
@@ -855,7 +857,7 @@ document.addEventListener('click',e=>{
   else if(a==='togglebig'){S.opts.big=!S.opts.big;persist();render()}
   else if(a==='usesug'){const it=cur().it;S.weights[it.id]=+t.dataset.v;persist();render()}
   else if(a==='copybk'){const o=$('#bk-out');o.select();navigator.clipboard.writeText(o.value).then(()=>{$('#bk-msg').textContent='Copiado.'}).catch(()=>{$('#bk-msg').textContent='Selecciona el texto y cópialo a mano.'})}
-  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
+  else if(a==='restore'){try{const j=JSON.parse($('#bk-in').value);if(!j.routines)throw 0;S.routines=j.routines;S.weights=j.weights||{};S.log=j.log||[];S.notes=j.notes||{};S.opts=Object.assign({smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true},j.opts||{});S.body=j.body||[];S.plan=j.plan||S.plan;applyTheme();persist();closeSheet();view={name:'home'};render()}catch(x){$('#bk-msg').textContent='Ese texto no es un respaldo válido.'}}
   else if(a==='import'){importSheet()}
   else if(a==='parse'){parsed=parseText($('#im-t').value);const p=$('#im-prev');
     p.innerHTML=parsed.length?`<div class="card tree">${treeHTML(parsed)}</div><div class="pair" style="margin-top:10px"><button class="btn primary" data-act="addparsed">Agregar como días nuevos</button><button class="btn danger" data-act="replaceparsed">Reemplazar todo</button></div><p class="note">Lo que salga sin GIF puedes arreglarlo en Editar.</p>`:'<p class="warn">No encontré ejercicios. Usa líneas como "-Sentadilla goblet (12 reps 20 kg)".</p>'}
