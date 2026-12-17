@@ -189,11 +189,12 @@ const DEFAULT=[
 
 /* ---------- estado y guardado ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true,restDef:60,keep:true};
+const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true,restDef:60,keep:false};
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 let hadLS=false;try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j){hadLS=true;S=Object.assign(S,JSON.parse(j))}}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
 S.opts=Object.assign(OPTS0,S.opts||{});S.notes=S.notes||{};
+if(!S.opts.keepMig){S.opts.keep=false;S.opts.keepMig=1}
 S.body=S.body||[];S.plan=S.plan||{1:'d1',3:'d2',5:'d3'};
 if(JSON.stringify(S.plan)===JSON.stringify({0:'d1',2:'d2',4:'d3'}))S.plan={1:'d1',3:'d2',5:'d3'};
 function applyTheme(){const t=S.opts.theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
@@ -626,6 +627,7 @@ function startRun(i){
   const d=D()[i];if(!d.blocks.length)return;
   run={d,i,steps:buildSteps(d),k:0,mode:'ready',end:0,start:0,len:0,last:-1,done:false,rec:[],t0:Date.now(),reps:null};
   beep(1,1);try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
   lock();keepAlive(true);clearInterval(tickId);tickId=setInterval(tick,200);render();roundCue();
 }
 function endRun(){keepAlive(false);stopMusic();try{speechSynthesis.cancel()}catch(e){}run=null;clearInterval(tickId);unlock();render()}
@@ -785,7 +787,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='17-dic c';
+const APPV='17-dic d';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -809,7 +811,7 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-voice"${c('voice')}> Decir una frase en voz alta cuando termina la preparación.</label>
   <label>Frase que dice la voz<input type="text" id="op-voiceText" maxlength="80" value="${E(S.opts.voiceText||'')}" placeholder="Ej.: ¡Vamos, a darle!"></label>
   <button class="btn sm" data-act="testvoice">Probar voz</button>
-  <label class="chk"><input type="checkbox" id="op-keep"${c('keep')}> Seguir funcionando con la pantalla apagada (usa un audio silencioso inaudible; puede mostrar una notificación de reproducción y gasta un poco más de batería).</label>
+  <label class="chk"><input type="checkbox" id="op-keep"${c('keep')}> Seguir contando con la pantalla apagada. Atención: en Android esto reproduce un audio silencioso que puede pausar o bajar el volumen de tu música u otras apps. Déjalo apagado si quieres que no las interrumpa.</label>
   <div class="eyebrow">Descanso</div>
   <label>Descanso entre series o rondas, en segundos (0 = sin descanso, salvo el que tenga cada bloque)<input type="number" id="op-restDef" inputmode="numeric" min="0" max="600" value="${Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0))}"></label>
   <div class="eyebrow">Pesos</div>
