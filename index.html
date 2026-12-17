@@ -189,7 +189,7 @@ const DEFAULT=[
 
 /* ---------- estado y guardado ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true};
+const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true,restDef:60};
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 let hadLS=false;try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j){hadLS=true;S=Object.assign(S,JSON.parse(j))}}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
@@ -295,6 +295,7 @@ const loadable=it=>it.kg!==undefined;
 const EQ={barra:'Barra',maquina:'Máquina',disco:'Disco',banda:'Banda',kettlebell:'Kettlebell'};
 const eqOpts=v=>'<option value="">Tipo de peso</option>'+Object.keys(EQ).map(k=>`<option value="${k}"${v===k?' selected':''}>${EQ[k]}</option>`).join('');
 const nRounds=b=>b.rounds||1;
+const restOf=b=>b.rest>0?b.rest:Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0));
 const fk=n=>String(Math.round(n*100)/100).replace('.',',');
 function platesText(kg,it){
   if(it.eq!=='barra'||kg===null||kg===undefined||!(kg>0))return '';
@@ -325,8 +326,8 @@ function media(it,cls){
 const hasMedia=it=>!!(MED[it.id]||it.gif);
 function bigMedia(it){return `<div class="gifbox${hasMedia(it)?'':' none'}">${hasMedia(it)?media(it,'big'):'Sin animación'}</div>`}
 function blockSummary(b){
-  if(b.t==='circuit')return nRounds(b)+' ronda'+(nRounds(b)>1?'s':'')+(b.rest?' · descanso '+fs(b.rest):'');
-  if(b.t==='strength')return 'descanso '+fs(b.rest)+' entre series';
+  if(b.t==='circuit')return nRounds(b)+' ronda'+(nRounds(b)>1?'s':'')+(restOf(b)&&nRounds(b)>1?' · descanso '+fs(restOf(b)):'');
+  if(b.t==='strength')return 'descanso '+fs(restOf(b))+' entre series';
   if(b.t==='interval')return nRounds(b)+'× '+fs(b.total)+' · '+b.phases.map(p=>p.s+' s '+p.n.toLowerCase()).join(' / ');
   if(b.t==='cardio')return fs(b.item.secs);
   return '';
@@ -436,7 +437,7 @@ function blockForm(b){
   return `<div class="top"><h2>Editar bloque</h2><button class="btn ghost" data-act="close">Cerrar</button></div>
   <div class="form"><label>Título<input type="text" id="bf-t" value="${E(b.title)}"></label>
   ${R?`<label>Rondas<input type="number" id="bf-r" inputmode="numeric" value="${b.rounds||1}"></label>`:''}
-  ${RE?`<label>Descanso (segundos)<input type="number" id="bf-rest" inputmode="numeric" value="${b.rest||0}"></label>`:''}</div>
+  ${RE?`<label>Descanso (segundos; 0 = usa el general de Ajustes)<input type="number" id="bf-rest" inputmode="numeric" value="${b.rest||0}"></label>`:''}</div>
   <button class="btn primary big" data-act="saveblock" data-b="${b.id}">Guardar</button>
   <div class="pair"><button class="btn sm" data-act="mvblock" data-b="${b.id}" data-d="-1">▲ Subir</button><button class="btn sm" data-act="mvblock" data-b="${b.id}" data-d="1">▼ Bajar</button><button class="btn sm danger" data-act="delblock" data-b="${b.id}">Eliminar</button></div>`;
 }
@@ -514,7 +515,7 @@ function parseText(txt){
 function treeHTML(days){
   return days.map(d=>`<div><b>${E(d.name)}</b>`+d.blocks.map(b=>{
     const its=b.items||[b.item];
-    return `<div style="margin:4px 0 0 8px"><span class="chip">${E(b.title)}${b.t==='circuit'&&b.rounds>1?' ×'+b.rounds:''}${b.rest?' · desc. '+b.rest+' s':''}</span>`+
+    return `<div style="margin:4px 0 0 8px"><span class="chip">${E(b.title)}${b.t==='circuit'&&b.rounds>1?' ×'+b.rounds:''}${restOf(b)?' · desc. '+restOf(b)+' s':''}</span>`+
     its.map(i=>`<div style="margin-left:8px">${E(i.es)} <span class="note">${E(presc(i))}${i.gif?'':' · <span class="warn">sin GIF</span>'}</span></div>`).join('')+'</div>'}).join('')+'</div>').join('');
 }
 let parsed=[];
@@ -558,8 +559,8 @@ function renderExProg(id){
 function buildSteps(d){
   const st=[];
   d.blocks.forEach(b=>{
-    if(b.t==='circuit'){const R=nRounds(b);for(let r=1;r<=R;r++)b.items.forEach((it,k)=>st.push({b,it,r,R,lab:b.title+(R>1?' · ronda '+r+' de '+R:''),rest:(k===b.items.length-1&&r<R)?b.rest:0}))}
-    else if(b.t==='strength')b.items.forEach(it=>{const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+' · serie '+s+' de '+n,rest:S.opts.smart?smartRest(it):b.rest})});
+    if(b.t==='circuit'){const R=nRounds(b);for(let r=1;r<=R;r++)b.items.forEach((it,k)=>st.push({b,it,r,R,lab:b.title+(R>1?' · ronda '+r+' de '+R:''),rest:(k===b.items.length-1&&r<R)?restOf(b):0}))}
+    else if(b.t==='strength')b.items.forEach(it=>{const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+' · serie '+s+' de '+n,rest:S.opts.smart?smartRest(it):restOf(b)})});
     else if(b.t==='warm')b.items.forEach(it=>{
       if(it.mob||/^movilidad/i.test(it.es)){MOB.forEach((m,k)=>st.push({b,it:{id:it.id+'-m'+k,es:'Movilidad: '+m[0].toLowerCase(),secs:30,note:m[1]},r:k+1,R:MOB.length,lab:b.title+' · movilidad '+(k+1)+' de '+MOB.length,rest:0}));return}
       const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+(n>1?' · serie '+s+' de '+n:''),rest:s<n?60:0})});
@@ -772,7 +773,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='17-dic a';
+const APPV='17-dic b';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -796,6 +797,8 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-voice"${c('voice')}> Decir una frase en voz alta cuando termina la preparación.</label>
   <label>Frase que dice la voz<input type="text" id="op-voiceText" maxlength="80" value="${E(S.opts.voiceText||'')}" placeholder="Ej.: ¡Vamos, a darle!"></label>
   <button class="btn sm" data-act="testvoice">Probar voz</button>
+  <div class="eyebrow">Descanso</div>
+  <label>Descanso entre series o rondas, en segundos (0 = sin descanso, salvo el que tenga cada bloque)<input type="number" id="op-restDef" inputmode="numeric" min="0" max="600" value="${Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0))}"></label>
   <div class="eyebrow">Pesos</div>
   <label>Peso de tu barra en kg (para calcular los discos por lado)<input type="number" id="op-bar" inputmode="decimal" step="0.5" min="0" value="${S.opts.bar}"></label>
   <div class="eyebrow">Entre rondas</div>
@@ -955,6 +958,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
   if(e.target.id==='op-voiceText'){S.opts.voiceText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-prep'){const v=Math.round(+e.target.value);S.opts.prep=isNaN(v)?10:Math.max(0,Math.min(60,v));e.target.value=S.opts.prep;persist();return}
+  if(e.target.id==='op-restDef'){const v=Math.round(+e.target.value);S.opts.restDef=isNaN(v)?60:Math.max(0,Math.min(600,v));e.target.value=S.opts.restDef;persist();return}
   if(e.target.id==='op-bar'){const v=parseFloat(String(e.target.value).replace(',','.'));S.opts.bar=isNaN(v)?20:Math.max(0,Math.min(60,v));e.target.value=S.opts.bar;persist();return}
   if(e.target.id==='bk-file'){const f=e.target.files[0],n=$('#bk-msg');if(!f)return;try{applyBackup(JSON.parse(await f.text()),true);closeSheet();view={name:'home'};render();aviso('Archivo importado. Se sumaron sus sesiones.')}catch(x){if(n)n.textContent='Ese archivo no es un respaldo válido.'}return}
   if(e.target.id==='op-voiceName'){if(e.target.value)S.opts.voiceName=e.target.value;else delete S.opts.voiceName;persist();say('¡Hola! Esta es mi voz.');return}
