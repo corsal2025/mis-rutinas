@@ -189,7 +189,7 @@ const DEFAULT=[
 
 /* ---------- estado y guardado ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true,restDef:60};
+const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,male:true,restDef:60,keep:true};
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 let hadLS=false;try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j){hadLS=true;S=Object.assign(S,JSON.parse(j))}}catch(e){}
 if(!S.routines)S.routines=clone(DEFAULT);
@@ -571,7 +571,19 @@ function buildSteps(d){
   return st;
 }
 let ac=null,wake=null,tickId=null;
-function beep(f,ms){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms>200?[200,80,200]:60)}catch(e){}}
+function beep(f,ms){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms>200?[200,80,200]:60)}catch(e){}}
+let keep=null;
+function silentWav(){const n=16000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.random()<.5?-1:1,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function keepAlive(on){try{
+  if(!on){if(keep){keep.pause();keep.removeAttribute('src');keep=null}if('mediaSession' in navigator)navigator.mediaSession.playbackState='none';return}
+  if(keep||!S.opts.keep)return;
+  const a=new Audio(silentWav());a.loop=true;keep=a;a.play().catch(()=>{});
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Entrenamiento en curso',artist:'Mis rutinas'});navigator.mediaSession.playbackState='playing'}
+}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&!run.done){try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}lock();if(keep&&keep.paused)keep.play().catch(()=>{});tick()}});
 async function lock(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 function roundLine(r,R,st,custom){
@@ -614,9 +626,9 @@ function startRun(i){
   const d=D()[i];if(!d.blocks.length)return;
   run={d,i,steps:buildSteps(d),k:0,mode:'ready',end:0,start:0,len:0,last:-1,done:false,rec:[],t0:Date.now(),reps:null};
   beep(1,1);try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
-  lock();clearInterval(tickId);tickId=setInterval(tick,200);render();roundCue();
+  lock();keepAlive(true);clearInterval(tickId);tickId=setInterval(tick,200);render();roundCue();
 }
-function endRun(){stopMusic();try{speechSynthesis.cancel()}catch(e){}run=null;clearInterval(tickId);unlock();render()}
+function endRun(){keepAlive(false);stopMusic();try{speechSynthesis.cancel()}catch(e){}run=null;clearInterval(tickId);unlock();render()}
 function cur(){return run.steps[run.k]}
 function record(){
   const s=cur(),it=s.it;run.rec=run.rec.filter(r=>r.k!==run.k);
@@ -773,7 +785,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='17-dic b';
+const APPV='17-dic c';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -797,6 +809,7 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-voice"${c('voice')}> Decir una frase en voz alta cuando termina la preparación.</label>
   <label>Frase que dice la voz<input type="text" id="op-voiceText" maxlength="80" value="${E(S.opts.voiceText||'')}" placeholder="Ej.: ¡Vamos, a darle!"></label>
   <button class="btn sm" data-act="testvoice">Probar voz</button>
+  <label class="chk"><input type="checkbox" id="op-keep"${c('keep')}> Seguir funcionando con la pantalla apagada (usa un audio silencioso inaudible; puede mostrar una notificación de reproducción y gasta un poco más de batería).</label>
   <div class="eyebrow">Descanso</div>
   <label>Descanso entre series o rondas, en segundos (0 = sin descanso, salvo el que tenga cada bloque)<input type="number" id="op-restDef" inputmode="numeric" min="0" max="600" value="${Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0))}"></label>
   <div class="eyebrow">Pesos</div>
