@@ -14,6 +14,9 @@ App de entrenamiento para el celular (PWA). Todo el código está en `index.html
 3. Abrir `http://localhost:8000` en el navegador.
 4. Editar `index.html`, recargar con Ctrl+F5 y, al terminar, `git add -A`, `git commit` y `git push`.
 
+## Pruebas
+`pip install playwright && playwright install chromium && python tests/test_app.py`. Correrlas antes de cada `git push`. Al publicar una versión, cambiar `APPV` en `index.html` y el número de `rutinas-vN` en `sw.js`.
+
 ## Notas
 - Los datos del usuario (rutinas, historial, ajustes) se guardan en el navegador de cada dispositivo, con copias internas y respaldo en archivo desde Ajustes > Respaldo. No están en este repositorio.
 - Existe otra copia de la app como artefacto de Claude ("Mis rutinas"). Los cambios de este repositorio no llegan solos a ese artefacto: hay que volver a publicarlos allí.
