@@ -1,1 +1,4 @@
 __pycache__/
+node_modules/
+tools/gifs/muestra.png
+tools/gifs/package*.json

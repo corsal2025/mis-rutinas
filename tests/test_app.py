@@ -40,6 +40,12 @@ with sync_playwright() as p:
     g = page(prev)
     check('actualiza una instalación previa sin pisar pesos anotados', g.evaluate("D()[0].blocks.slice(1).map(b=>[b.gap,b.rest])") == [[10, 10], [10, 10]] and g.evaluate("ALL().filter(i=>i.kg===10).length") == 7 and g.evaluate("kgOf(find('h1-swi').it)") == 16)
 
+    # animaciones
+    r = g.evaluate("(()=>{const a=DEFAULT.concat(OLD).flatMap(itemsRaw).concat(buildSteps(D()[0]).map(x=>x.it),S.lib);return [a.filter(i=>!i.gif||!LIB[i.gif]||!META[i.gif]||META[i.gif].approx).map(i=>i.es),[...new Set(a.map(i=>i.gif).concat(Object.keys(LIB)))]]})()")
+    check('todos los ejercicios tienen animación exacta', not r[0], r[0]); miss = [x for x in r[1] if not (ROOT / 'gifs' / f'{x}.gif').exists()]; check('existen los archivos de animación', not miss, miss)
+    o = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH4;x.routines[0].blocks[1].items[2].gif=undefined;x.routines[0].blocks[1].items[4].gif='plancha';x.routines[0].blocks[1].items[0].gif='thruster';x.lib.forEach(i=>{if(/^planch/.test(i.gif))i.gif='plancha'});return x})()")
+    g = page(o); check('una instalación previa recibe las animaciones', g.evaluate("D()[0].blocks[1].items.map(i=>i.gif)") == ['thruster', 'slam', 'kbpm', 'swing', 'planchabalon'] and g.evaluate("S.lib.filter(i=>i.gif==='plancha').length") == 0)
+
     # datos dañados
     for n, st in {'json roto': '{"routines":[', 'día sin bloques': {'routines': [{'id': 'z', 'name': 'X'}], 'opts': {'migH1': 1}}, 'bloque sin ejercicios': {'routines': [{'id': 'z', 'blocks': [{'id': 'q', 't': 'circuit'}]}], 'opts': {'migH1': 1}}}.items():
         g = page(st); check('abre con ' + n, g.locator('h1').count() == 1 and not g.errs, g.errs)

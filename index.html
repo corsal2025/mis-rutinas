@@ -126,28 +126,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="sw"></div>
 
 <script>
-const META={"goblet": {"db": "Goblet Squat", "approx": false}, "remopolea": {"db": "Seated Cable Rows", "approx": false}, "powerclean": {"db": "Power Clean", "approx": false}, "pressinc": {"db": "Incline Dumbbell Press", "approx": false}, "rdl": {"db": "Romanian Deadlift", "approx": false}, "stepup": {"db": "Dumbbell Step Ups", "approx": false}, "russian": {"db": "Russian Twist", "approx": false}, "plancha": {"db": "Plank", "approx": false}, "kbrot": {"db": "Kettlebell Figure 8", "approx": true}, "sentbanco": {"db": "Chair Squat", "approx": false}, "jumpsquat": {"db": "Freehand Jump Squat", "approx": false}, "remounil": {"db": "One-Arm Dumbbell Row", "approx": false}, "slam": {"db": "Overhead Slam", "approx": false}, "thruster": {"db": "Kettlebell Thruster", "approx": false}, "hipthrust": {"db": "Single Leg Glute Bridge", "approx": true}, "zancada": {"db": "Dumbbell Lunges", "approx": false}, "granjero": {"db": "Farmer's Walk", "approx": false}, "turco": {"db": "Kettlebell Turkish Get-Up (Squat style)", "approx": false}, "estocada": {"db": "Barbell Side Split Squat", "approx": true}, "cuerda": {"db": "Rope Jumping", "approx": false}, "escaladores": {"db": "Mountain Climbers", "approx": false}, "sentadilla": {"db": "Barbell Squat", "approx": false}, "banca": {"db": "Barbell Bench Press - Medium Grip", "approx": false}, "pesomuerto": {"db": "Barbell Deadlift", "approx": false}, "remobarra": {"db": "Bent Over Barbell Row", "approx": false}, "militar": {"db": "Standing Military Press", "approx": false}, "jalon": {"db": "Wide-Grip Lat Pulldown", "approx": false}, "pallof": {"db": "Pallof Press", "approx": false}, "deadbug": {"db": "Dead Bug", "approx": false}, "torax": {"db": "Dynamic Chest Stretch", "approx": true}, "eliptica": {"db": "Elliptical Trainer", "approx": false}, "bici": {"db": "Bicycling, Stationary", "approx": false}, "skipping": {"db": "Fast Skipping", "approx": false}, "estocadatras": {"db": "Dumbbell Rear Lunge", "approx": false}, "swing": {"db": "One-Arm Kettlebell Swings", "approx": true}, "twistpie": {"db": "Medicine Ball Full Twist", "approx": true}, "sentaire": {"db": "Bodyweight Squat", "approx": false}};
-const LIB={goblet:'Sentadilla goblet',remopolea:'Remo en polea',powerclean:'Power clean',pressinc:'Press inclinado con mancuernas',rdl:'Peso muerto rumano',stepup:'Step up',russian:'Russian twist',plancha:'Plancha',kbrot:'Kettlebell (rotación)',sentbanco:'Sentadilla en banco',jumpsquat:'Sentadilla con salto',remounil:'Remo con mancuerna',slam:'Slam con balón',thruster:'Thruster',hipthrust:'Hip thrust / puente de glúteo',zancada:'Zancada con mancuernas',granjero:'Caminata de granjero',turco:'Levantamiento turco',estocada:'Estocada lateral',cuerda:'Cuerda',escaladores:'Escaladores',sentadilla:'Sentadilla con barra',banca:'Press banca',pesomuerto:'Peso muerto',remobarra:'Remo con barra',militar:'Press militar',jalon:'Jalón en polea alta',pallof:'Pallof press',deadbug:'Dead bug',torax:'Estiramiento de tórax',eliptica:'Elíptica',bici:'Bicicleta',skipping:'Skipping',estocadatras:'Estocada trasera',swing:'Swing con kettlebell',twistpie:'Twist de pie',sentaire:'Sentadilla sin peso'};
-const DICT=[[/skipping/i,'skipping'],[/swing/i,'swing'],[/(estocada|zancada).*(tras|atr[aá]s)|(rear|reverse) lunge/i,'estocadatras'],[/(twist|twits|giro).*(parad|de pie)/i,'twistpie'],[/sentadilla.*(profunda|libre|sin peso)/i,'sentaire'],[/rumano/i,'rdl'],[/goblet|glovet/i,'goblet'],[/remo.*polea|polea.*remo/i,'remopolea'],[/power ?clean/i,'powerclean'],[/press.*inclin/i,'pressinc'],[/step ?up/i,'stepup'],[/russian|rusos?/i,'russian'],[/(kettlebell|pesa rusa).*(rotaci|ocho|8)|rotaci.*(kettlebell|pesa rusa)/i,'kbrot'],[/sentadilla.*banco/i,'sentbanco'],[/sentadilla.*salto|salto.*sentadilla/i,'jumpsquat'],[/remo.*mancuerna/i,'remounil'],[/slam/i,'slam'],[/thruster/i,'thruster'],[/hip ?thrust|puente/i,'hipthrust'],[/zancada/i,'zancada'],[/granjero|farmer/i,'granjero'],[/turco/i,'turco'],[/estocada/i,'estocada'],[/cuerda/i,'cuerda'],[/escalador|mountain/i,'escaladores'],[/peso muerto/i,'pesomuerto'],[/sentadilla|squat/i,'sentadilla'],[/banca/i,'banca'],[/remo/i,'remobarra'],[/militar/i,'militar'],[/jal[oó]n|polea alta/i,'jalon'],[/pallof/i,'pallof'],[/dead ?bug/i,'deadbug'],[/t[oó]rax|rodillo|roler|roller/i,'torax'],[/plancha|plank/i,'plancha'],[/el[ií]ptica/i,'eliptica'],[/bici/i,'bici']];
+const META={"goblet": {"db": "Goblet Squat", "approx": false}, "remopolea": {"db": "Seated Cable Rows", "approx": false}, "powerclean": {"db": "Power Clean", "approx": false}, "pressinc": {"db": "Incline Dumbbell Press", "approx": false}, "rdl": {"db": "Romanian Deadlift", "approx": false}, "stepup": {"db": "Dumbbell Step Ups", "approx": false}, "russian": {"db": "Russian Twist", "approx": false}, "plancha": {"db": "Plank", "approx": false}, "kbrot": {"db": "animación propia de la app", "approx": false}, "sentbanco": {"db": "Chair Squat", "approx": false}, "jumpsquat": {"db": "Freehand Jump Squat", "approx": false}, "remounil": {"db": "One-Arm Dumbbell Row", "approx": false}, "slam": {"db": "Overhead Slam", "approx": false}, "thruster": {"db": "Kettlebell Thruster", "approx": false}, "hipthrust": {"db": "animación propia de la app", "approx": false}, "zancada": {"db": "Dumbbell Lunges", "approx": false}, "granjero": {"db": "Farmer's Walk", "approx": false}, "turco": {"db": "Kettlebell Turkish Get-Up (Squat style)", "approx": false}, "estocada": {"db": "animación propia de la app", "approx": false}, "cuerda": {"db": "Rope Jumping", "approx": false}, "escaladores": {"db": "Mountain Climbers", "approx": false}, "sentadilla": {"db": "Barbell Squat", "approx": false}, "banca": {"db": "Barbell Bench Press - Medium Grip", "approx": false}, "pesomuerto": {"db": "Barbell Deadlift", "approx": false}, "remobarra": {"db": "Bent Over Barbell Row", "approx": false}, "militar": {"db": "Standing Military Press", "approx": false}, "jalon": {"db": "Wide-Grip Lat Pulldown", "approx": false}, "pallof": {"db": "Pallof Press", "approx": false}, "deadbug": {"db": "Dead Bug", "approx": false}, "torax": {"db": "animación propia de la app", "approx": false}, "eliptica": {"db": "Elliptical Trainer", "approx": false}, "bici": {"db": "Bicycling, Stationary", "approx": false}, "skipping": {"db": "Fast Skipping", "approx": false}, "estocadatras": {"db": "Dumbbell Rear Lunge", "approx": false}, "swing": {"db": "animación propia de la app", "approx": false}, "twistpie": {"db": "animación propia de la app", "approx": false}, "sentaire": {"db": "Bodyweight Squat", "approx": false}, "volante": {"db": "animación propia de la app", "approx": false}, "halo": {"db": "animación propia de la app", "approx": false}, "kbpm": {"db": "animación propia de la app", "approx": false}, "planchabalon": {"db": "animación propia de la app", "approx": false}, "planchapeso": {"db": "animación propia de la app", "approx": false}, "planchatalones": {"db": "animación propia de la app", "approx": false}, "planchaext": {"db": "animación propia de la app", "approx": false}, "mobtobillo": {"db": "animación propia de la app", "approx": false}, "mobcadera": {"db": "animación propia de la app", "approx": false}, "mobhombros": {"db": "animación propia de la app", "approx": false}, "moblumbar": {"db": "animación propia de la app", "approx": false}, "mobescapulas": {"db": "animación propia de la app", "approx": false}, "correr": {"db": "animación propia de la app", "approx": false}};
+const LIB={goblet:'Sentadilla goblet',remopolea:'Remo en polea',powerclean:'Power clean',pressinc:'Press inclinado con mancuernas',rdl:'Peso muerto rumano',stepup:'Step up',russian:'Russian twist',plancha:'Plancha',kbrot:'Rotación de kettlebell',sentbanco:'Sentadilla en banco',jumpsquat:'Sentadilla con salto',remounil:'Remo con mancuerna',slam:'Slam con balón',thruster:'Thruster',hipthrust:'Hip thrust unilateral',zancada:'Zancada con mancuernas',granjero:'Caminata de granjero',turco:'Levantamiento turco',estocada:'Estocada lateral',cuerda:'Cuerda',escaladores:'Escaladores',sentadilla:'Sentadilla con barra',banca:'Press banca',pesomuerto:'Peso muerto',remobarra:'Remo con barra',militar:'Press militar',jalon:'Jalón en polea alta',pallof:'Pallof press',deadbug:'Dead bug',torax:'Tórax en rodillo',eliptica:'Elíptica',bici:'Bicicleta',skipping:'Skipping',estocadatras:'Estocada trasera',swing:'Swing con kettlebell',twistpie:'Twist de pie',sentaire:'Sentadilla sin peso',volante:'Rotación de disco al frente (volante)',halo:'Rotación de disco alrededor de la cabeza (halo)',kbpm:'Peso muerto con kettlebell',planchabalon:'Plancha pasando balón',planchapeso:'Plancha moviendo peso',planchatalones:'Plancha con talones a glúteos',planchaext:'Plancha levantando extremidad',mobtobillo:'Movilidad de tobillo',mobcadera:'Movilidad de cadera',mobhombros:'Movilidad de hombros',moblumbar:'Movilidad lumbar (gato-camello)',mobescapulas:'Movilidad de escápulas',correr:'Trote en el lugar'};
+const DICT=[[/turco/i,'turco'],[/plancha.*(bal[oó]n|pelota)/i,'planchabalon'],[/plancha.*tal[oó]n/i,'planchatalones'],[/plancha.*(extremidad|levantando|brazo|pierna)/i,'planchaext'],[/plancha.*(peso|mancuerna|disco)/i,'planchapeso'],[/\bhalo\b|disco.*cabeza/i,'halo'],[/rotaci[oó]n.*disco|disco.*rotaci|volante/i,'volante'],[/(levantamiento|peso muerto).*(kettlebell|pesa rusa)/i,'kbpm'],[/movilidad/i,'mobcadera'],[/cardio a elecci|trote|trotar|correr/i,'correr'],[/skipping/i,'skipping'],[/swing/i,'swing'],[/(estocada|zancada).*(tras|atr[aá]s)|(rear|reverse) lunge/i,'estocadatras'],[/(twist|twits|giro).*(parad|de pie)/i,'twistpie'],[/sentadilla.*(profunda|libre|sin peso)/i,'sentaire'],[/rumano/i,'rdl'],[/goblet|glovet/i,'goblet'],[/remo.*polea|polea.*remo/i,'remopolea'],[/power ?clean/i,'powerclean'],[/press.*inclin/i,'pressinc'],[/step ?up/i,'stepup'],[/russian|rusos?/i,'russian'],[/(kettlebell|pesa rusa).*(rotaci|ocho|8)|rotaci.*(kettlebell|pesa rusa)/i,'kbrot'],[/sentadilla.*banco/i,'sentbanco'],[/sentadilla.*salto|salto.*sentadilla/i,'jumpsquat'],[/remo.*mancuerna/i,'remounil'],[/slam/i,'slam'],[/thruster/i,'thruster'],[/hip ?thrust|puente/i,'hipthrust'],[/zancada/i,'zancada'],[/granjero|farmer/i,'granjero'],[/turco/i,'turco'],[/estocada/i,'estocada'],[/cuerda/i,'cuerda'],[/escalador|mountain/i,'escaladores'],[/peso muerto/i,'pesomuerto'],[/sentadilla|squat/i,'sentadilla'],[/banca/i,'banca'],[/remo/i,'remobarra'],[/militar/i,'militar'],[/jal[oó]n|polea alta/i,'jalon'],[/pallof/i,'pallof'],[/dead ?bug/i,'deadbug'],[/t[oó]rax|rodillo|roler|roller/i,'torax'],[/plancha|plank/i,'plancha'],[/el[ií]ptica/i,'eliptica'],[/bici/i,'bici']];
 const DEFAULT=[
 {id:'h1',name:'Día 1',sub:'HIIT 1 · 60 min',blocks:[
  {id:'h1a',t:'warm',title:'Activación',rest:30,items:[
   {id:'h1-eli',es:'Elíptica',gif:'eliptica',secs:180},
-  {id:'h1-mov',es:'Movilidad rápida cuerpo completo',secs:120},
+  {id:'h1-mov',es:'Movilidad rápida cuerpo completo',gif:'mobcadera',secs:120},
   {id:'h1-sen',es:'Sentadilla profunda A/C',gif:'sentaire',sets:2,reps:15},
   {id:'h1-ski',es:'Skipping',gif:'skipping',sets:2,secs:15}]},
  {id:'h1b',t:'circuit',title:'HIIT 1 · kettlebell + balón',rounds:3,rest:10,gap:10,after:300,items:[
   {id:'h1-gob',es:'Sentadilla goblet',gif:'goblet',secs:40,kg:10,eq:'kettlebell'},
   {id:'h1-sla',es:'Slam con balón',gif:'slam',secs:40,kg:10,eq:'balon'},
-  {id:'h1-lev',es:'Levantamiento con kettlebell',secs:40,kg:10,eq:'kettlebell'},
+  {id:'h1-lev',es:'Levantamiento con kettlebell',gif:'kbpm',secs:40,kg:10,eq:'kettlebell'},
   {id:'h1-swi',es:'Swing con kettlebell',gif:'swing',secs:40,kg:10,eq:'kettlebell'},
-  {id:'h1-pla',es:'Plancha dinámica pasando balón',gif:'plancha',secs:40,note:'La animación muestra la plancha base: pasa el balón de una mano a la otra.'}]},
+  {id:'h1-pla',es:'Plancha dinámica pasando balón',gif:'planchabalon',secs:40}]},
  {id:'h1c',t:'circuit',title:'HIIT 2 · mancuerna y disco',rounds:3,rest:10,gap:10,items:[
   {id:'h1-twi',es:'Twist parado',gif:'twistpie',secs:40,kg:10,eq:'mancuerna'},
   {id:'h1-est',es:'Estocada trasera',gif:'estocadatras',secs:40,kg:10,eq:'mancuerna'},
   {id:'h1-sk2',es:'Skipping',gif:'skipping',secs:40},
-  {id:'h1-rot',es:'Rotación de disco para hombros, parado',secs:40,kg:10,eq:'disco'},
-  {id:'h1-ptg',es:'Plancha con talones a glúteos',gif:'plancha',secs:40,note:'La animación muestra la plancha base: lleva los talones a los glúteos, alternando.'}]}
+  {id:'h1-rot',es:'Rotación de disco para hombros, parado',gif:'volante',secs:40,kg:10,eq:'disco'},
+  {id:'h1-ptg',es:'Plancha con talones a glúteos',gif:'planchatalones',secs:40,note:'Alterna las piernas.'}]}
 ]}
 ];
 /* rutinas anteriores: sus ejercicios alimentan la biblioteca */
@@ -155,7 +155,7 @@ const OLD=[
 {id:'d1',name:'Día 1',sub:'Sentadilla, remo, press y core',blocks:[
  {id:'d1a',t:'warm',title:'Activación',items:[
   {id:'d1-eli',es:'Elíptica',gif:'eliptica',secs:300},
-  {id:'d1-mov',es:'Movilidad',free:true,note:'Tobillo, cadera, hombros, lumbar y escápulas. Descansos de 60 s como máximo.'},
+  {id:'d1-mov',es:'Movilidad',gif:'mobcadera',free:true,note:'Tobillo, cadera, hombros, lumbar y escápulas. Descansos de 60 s como máximo.'},
   {id:'d1-sb',es:'Sentadilla en banco (A/C)',gif:'sentbanco',sets:2,note:'A/C: asistida con carga (supuesto tuyo, por confirmar con tu entrenador).'}]},
  {id:'d1b',t:'circuit',title:'Circuito 1',rounds:3,rest:60,items:[
   {id:'d1-gob',es:'Sentadilla goblet',gif:'goblet',reps:12,kg:20},
@@ -167,7 +167,7 @@ const OLD=[
   {id:'d1-step',es:'Step up en banco',gif:'stepup',reps:10,side:true}]},
  {id:'d1d',t:'circuit',title:'Circuito 3',rounds:4,rest:0,items:[
   {id:'d1-rus',es:'Russian twist',gif:'russian',secs:30},
-  {id:'d1-pl',es:'Plancha moviendo peso',gif:'plancha',secs:30},
+  {id:'d1-pl',es:'Plancha moviendo peso',gif:'planchapeso',secs:30},
   {id:'d1-kb',es:'Rotaciones de kettlebell',gif:'kbrot',secs:30}]},
  {id:'d1e',t:'interval',title:'Intervalos en bici',rounds:2,total:300,phases:[{n:'Suave',s:20,c:'soft'},{n:'Intenso',s:10,c:'hard'}],
   item:{id:'d1-bici',es:'Bicicleta',gif:'bici'}}
@@ -185,7 +185,7 @@ const OLD=[
  {id:'d2d',t:'circuit',title:'Circuito 3',rounds:1,rest:0,items:[
   {id:'d2-gra',es:'Caminata de granjero',gif:'granjero',secs:30,note:'Mancuernas bien pesadas.'},
   {id:'d2-tur',es:'Levantamiento turco',gif:'turco',reps:8,side:true,kg:5},
-  {id:'d2-pt',es:'Plancha con talones a los glúteos',gif:'plancha',secs:30}]},
+  {id:'d2-pt',es:'Plancha con talones a los glúteos',gif:'planchatalones',secs:30}]},
  {id:'d2e',t:'circuit',title:'Circuito 4',rounds:1,rest:0,items:[
   {id:'d2-est',es:'Estocada lateral',gif:'estocada',reps:10,side:true,kg:10},
   {id:'d2-cue',es:'Trabajo de cuerda',gif:'cuerda',secs:30},
@@ -204,10 +204,10 @@ const OLD=[
   {id:'d3-jal',es:'Jalón en polea alta',gif:'jalon',sets:4,reps:12,kg:null,note:'Peso por definir.'}]},
  {id:'d3c',t:'circuit',title:'Core',rounds:1,rest:0,items:[
   {id:'d3-pal',es:'Pallof press',gif:'pallof',reps:8,side:true},
-  {id:'d3-ple',es:'Plancha levantando extremidad',gif:'plancha',secs:10,limb:true},
+  {id:'d3-ple',es:'Plancha levantando extremidad',gif:'planchaext',secs:10,limb:true},
   {id:'d3-db',es:'Dead bug',gif:'deadbug',reps:20,kg:2.5},
   {id:'d3-rod',es:'Estiramiento de tórax en rodillo',gif:'torax',reps:12}]},
- {id:'d3d',t:'cardio',title:'Cardio',item:{id:'d3-car',es:'Cardio a elección',secs:1800,note:'30 minutos, el aparato que prefieras.'}}
+ {id:'d3d',t:'cardio',title:'Cardio',item:{id:'d3-car',es:'Cardio a elección',gif:'correr',secs:1800,note:'30 minutos, el aparato que prefieras.'}}
 ]}
 ];
 
@@ -254,7 +254,7 @@ function toLib(items,from){
     const k=libKey(it.es);if(S.lib.some(x=>x.id===it.id||libKey(x.es)===k))continue;
     S.lib.push(Object.assign(clone(it),{from}))}
 }
-const CATS=[['Piernas y glúteos',['goblet','rdl','stepup','sentbanco','jumpsquat','hipthrust','zancada','estocada','sentadilla','pesomuerto','estocadatras','sentaire']],['Empuje: pecho y hombros',['pressinc','banca','militar']],['Tirón: espalda',['remopolea','remounil','remobarra','jalon']],['Core',['russian','plancha','pallof','deadbug','twistpie']],['Potencia y cuerpo completo',['powerclean','kbrot','slam','thruster','granjero','turco','swing']],['Cardio',['eliptica','bici','cuerda','escaladores','skipping']],['Movilidad',['torax']]];
+const CATS=[['Piernas y glúteos',['goblet','rdl','stepup','sentbanco','jumpsquat','hipthrust','zancada','estocada','sentadilla','pesomuerto','estocadatras','sentaire','kbpm']],['Empuje: pecho y hombros',['pressinc','banca','militar','volante','halo']],['Tirón: espalda',['remopolea','remounil','remobarra','jalon']],['Core',['russian','plancha','pallof','deadbug','twistpie','planchabalon','planchapeso','planchatalones','planchaext']],['Potencia y cuerpo completo',['powerclean','kbrot','slam','thruster','granjero','turco','swing']],['Cardio',['eliptica','bici','cuerda','escaladores','skipping','correr']],['Movilidad',['torax','mobtobillo','mobcadera','mobhombros','moblumbar','mobescapulas']]];
 const catOf=it=>{const c=CATS.find(c=>c[1].includes(it.gif));return c?c[0]:/cardio/i.test(it.es)?'Cardio':'Otros'};
 function libRows(q,act,extra){
   const k=libKey(q||''),L=S.lib.filter(x=>libKey(x.es).includes(k));
@@ -271,7 +271,7 @@ function useLib(id,b){const it=S.lib.find(x=>x.id===id);if(!it||!b||!b.items)ret
 
 /* El 21-dic-2026 las rutinas antiguas se cambiaron por las nuevas (Día 1 = HIIT 1). Una sola vez, con copia previa. */
 function migrate(){
-  migrate1();migrate3();
+  migrate1();migrate3();migrate4();
   if(S.opts.migH2)return;S.opts.migH2=1;
   const d=S.routines.find(x=>x.id==='h1');if(d)d.blocks.forEach(b=>{if(/^h1[bc]$/.test(b.id)&&b.gap===20){b.gap=10;if(b.rest===60)b.rest=10}(b.items||[]).forEach(i=>{if(i.id==='h1-lev'&&/quedó cortado/.test(i.note||''))delete i.note})});
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
@@ -283,6 +283,13 @@ function migrate3(){
   if(d)itemsOf(d).forEach(i=>{const r=ref.get(i.id);if(r&&(i.kg===null||i.kg===undefined)){i.kg=r.kg;if(!i.eq)i.eq=r.eq;if(S.weights[i.id]===null)delete S.weights[i.id]}});
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
 }
+/* animación exacta para lo que no tenía o mostraba solo la plancha base; respeta lo que elegiste a mano */
+function migrate4(){
+  if(S.opts.migH4)return;S.opts.migH4=1;
+  S.routines.flatMap(itemsRaw).concat(S.lib).forEach(i=>{if(i.gif&&i.gif!=='plancha')return;const g=gifFor(i.es);if(g)i.gif=g;if(/^La animación muestra la plancha base/.test(i.note||''))delete i.note});
+  try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
+}
+const itemsRaw=d=>d.blocks.flatMap(b=>b.items||[b.item]);
 function migrate1(){
   if(S.opts.migH1)return;S.opts.migH1=1;snapBefore();
   const gone=S.routines.filter(d=>/^d[123]$/.test(d.id)||(d.name==='Día 1'&&d.blocks.some(b=>(b.items||[]).some(x=>/^pausa entre hiit/i.test(x.es)))));
@@ -347,7 +354,7 @@ function cloudPush(){
   const m=new Map();S.log.concat(rl).forEach(x=>m.set(x.at,x));S.log=[...m.values()].sort((a,b)=>a.at-b.at);
   cloud.logs=new Set(rl.map(x=>x.at));
   if(snap.exists){const r0=snap.data()||{},r=r0.routines?sane(clone(r0)):{u:0,opts:{},lib:[],body:[]};
-    if((r.u||0)>(S.u||0)){S.routines=r.routines||S.routines;S.weights=Object.assign({},S.weights,r.weights||{});S.notes=Object.assign({},S.notes,r.notes||{});S.opts=Object.assign({},OPTS0,S.opts,r.opts||{});S.plan=r.plan||S.plan;S.sessions=r.sessions||S.sessions;S.opts.migH1=(r.opts||{}).migH1;S.opts.migH2=(r.opts||{}).migH2;S.opts.migH3=(r.opts||{}).migH3;applyTheme()}
+    if((r.u||0)>(S.u||0)){S.routines=r.routines||S.routines;S.weights=Object.assign({},S.weights,r.weights||{});S.notes=Object.assign({},S.notes,r.notes||{});S.opts=Object.assign({},OPTS0,S.opts,r.opts||{});S.plan=r.plan||S.plan;S.sessions=r.sessions||S.sessions;S.opts.migH1=(r.opts||{}).migH1;S.opts.migH2=(r.opts||{}).migH2;S.opts.migH3=(r.opts||{}).migH3;S.opts.migH4=(r.opts||{}).migH4;applyTheme()}
     (r.lib||[]).forEach(x=>{if(!S.lib.some(y=>y.id===x.id))S.lib.push(x)});
     const bm=new Map();S.body.concat(r.body||[]).forEach(x=>bm.set(x.at,x));S.body=[...bm.values()].sort((a,b)=>(a.at||0)-(b.at||0)).slice(-400)}
   cloud.st='ok';cloud.at=Date.now();migrate();
@@ -497,7 +504,7 @@ function renderHome(){
       <button class="btn primary" data-act="start" data-i="${i}">Entrenar</button></div></section>`}).join('')+
   `<button class="btn" data-act="newday">+ Nuevo día</button>
   <div class="tools"><button class="btn sm" data-act="lib">Biblioteca</button><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button><button class="btn sm" data-act="body">Cuerpo</button><button class="btn sm" data-act="settings">Ajustes</button><button class="btn sm" data-act="csv">Exportar CSV</button></div>
-  <p class="note">Los GIFs vienen de la base abierta free-exercise-db: dos posiciones que se alternan. Puedes poner tu propio GIF o video en cada ejercicio, desde Ver rutina → Editar.</p>`;
+  <p class="note">Las animaciones con maniquí son propias de la app. Las fotos vienen de la base abierta free-exercise-db: dos posiciones que se alternan. Puedes poner tu propio GIF o video en cada ejercicio, desde Ver rutina → Editar.</p>`;
 }
 function renderDay(d){
   const ed=view.edit;
@@ -713,7 +720,7 @@ function buildSteps(d){
     if(b.t==='circuit'){const R=nRounds(b);for(let r=1;r<=R;r++)b.items.forEach((it,k)=>st.push({b,it,r,R,lab:b.title+(R>1?' · ronda '+r+' de '+R:''),rest:k===b.items.length-1?(r<R?restOf(b):0):(b.gap||0),gp:k<b.items.length-1||(r<R&&restOf(b)<=15)}))}
     else if(b.t==='strength')b.items.forEach(it=>{const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+' · serie '+s+' de '+n,rest:S.opts.smart?smartRest(it):restOf(b)})});
     else if(b.t==='warm')b.items.forEach(it=>{
-      if(it.mob||/^movilidad/i.test(it.es)){MOB.forEach((m,k)=>st.push({b,it:{id:it.id+'-m'+k,es:'Movilidad: '+m[0].toLowerCase(),secs:it.secs?Math.max(10,Math.round(it.secs/MOB.length)):30,note:m[1]},r:k+1,R:MOB.length,lab:b.title+' · movilidad '+(k+1)+' de '+MOB.length,rest:0}));return}
+      if(it.mob||/^movilidad/i.test(it.es)){MOB.forEach((m,k)=>st.push({b,it:{id:it.id+'-m'+k,es:'Movilidad: '+m[0].toLowerCase(),gif:MOBG[k],secs:it.secs?Math.max(10,Math.round(it.secs/MOB.length)):30,note:m[1]},r:k+1,R:MOB.length,lab:b.title+' · movilidad '+(k+1)+' de '+MOB.length,rest:0}));return}
       const n=it.sets||1;for(let s=1;s<=n;s++)st.push({b,it,r:s,R:n,lab:b.title+(n>1?' · serie '+s+' de '+n:''),rest:s<n?(b.rest||60):0})});
     else if(b.t==='interval'){const R=nRounds(b);for(let r=1;r<=R;r++)st.push({b,it:Object.assign({},b.item,{interval:b}),r,R,lab:b.title+(R>1?' · '+r+' de '+R:''),rest:0})}
     else st.push({b,it:b.item,r:1,R:1,lab:b.title,rest:0});
@@ -958,6 +965,7 @@ function renderRun(){
 }
 
 /* ---------- extras: movilidad, descanso inteligente, sugerencia de carga ---------- */
+const MOBG=['mobtobillo','mobcadera','mobhombros','moblumbar','mobescapulas'];
 const MOB=[['Tobillo','Círculos de tobillo y flexión del pie, suaves y sin dolor.'],['Cadera','Círculos amplios de cadera o balanceo de pierna, controlado.'],['Hombros','Círculos de hombros hacia atrás y brazos en cruz.'],['Lumbar','Gato-camello lento en cuatro apoyos.'],['Escápulas','Junta y separa las escápulas con los brazos estirados.']];
 function smartRest(it){const r=it.reps||10;let s=r<=6?150:r<=10?90:60;if((kgOf(it)||0)>=80)s+=30;return s}
 function suggest(it){
@@ -968,7 +976,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='21-dic c';
+const APPV='21-dic d';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
