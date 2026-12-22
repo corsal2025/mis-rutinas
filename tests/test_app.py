@@ -42,7 +42,7 @@ with sync_playwright() as p:
 
     # animaciones
     r = g.evaluate("(()=>{const a=DEFAULT.concat(OLD).flatMap(itemsRaw).concat(buildSteps(D()[0]).map(x=>x.it),S.lib);return [a.filter(i=>!i.gif||!LIB[i.gif]||!META[i.gif]||META[i.gif].approx).map(i=>i.es),[...new Set(a.map(i=>i.gif).concat(Object.keys(LIB)))]]})()")
-    check('todos los ejercicios tienen animación exacta', not r[0], r[0]); miss = [x for x in r[1] if not (ROOT / 'gifs' / f'{x}.gif').exists()]; check('existen los archivos de animación', not miss, miss)
+    check('todos los ejercicios tienen animación exacta', not r[0], r[0]); miss = [x for x in r[1] if not (ROOT / 'gifs' / f'{x}.webp').exists()]; check('existen los archivos de animación', not miss, miss)
     o = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH4;x.routines[0].blocks[1].items[2].gif=undefined;x.routines[0].blocks[1].items[4].gif='plancha';x.routines[0].blocks[1].items[0].gif='thruster';x.lib.forEach(i=>{if(/^planch/.test(i.gif))i.gif='plancha'});return x})()")
     g = page(o); check('una instalación previa recibe las animaciones', g.evaluate("D()[0].blocks[1].items.map(i=>i.gif)") == ['thruster', 'slam', 'kbpm', 'swing', 'planchabalon'] and g.evaluate("S.lib.filter(i=>i.gif==='plancha').length") == 0)
 
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     # sin internet y actualización automática de la app instalada
     tmp = Path(tempfile.mkdtemp()) / 'app'; shutil.copytree(ROOT, tmp, ignore=shutil.ignore_patterns('.git', 'tests')); s2, V = serve(tmp)
     c = b.new_context(); g = c.new_page(); g.goto(V + 'index.html'); g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.wait_for_timeout(1500); g.reload(); g.wait_for_timeout(500)
-    c.set_offline(True); g.reload(); g.wait_for_timeout(400); check('funciona sin internet', g.locator('h1').first.inner_text() == 'Mis rutinas' and g.evaluate("fetch('gifs/swing.gif').then(r=>r.ok)")); c.set_offline(False)
+    c.set_offline(True); g.reload(); g.wait_for_timeout(400); check('funciona sin internet', g.locator('h1').first.inner_text() == 'Mis rutinas' and g.evaluate("fetch('gifs/swing.webp').then(r=>r.ok)")); c.set_offline(False)
     f = tmp / 'index.html'; f.write_text(re.sub(r"APPV='[^']*'", "APPV='nueva'", f.read_text('utf8')), 'utf8'); w = tmp / 'sw.js'; w.write_text(re.sub(r'rutinas-v\d+', 'rutinas-v999', w.read_text()))
     g.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); g.wait_for_timeout(2500); check('se actualiza sola', g.evaluate("APPV") == 'nueva'); s2.shutdown()
     b.close()

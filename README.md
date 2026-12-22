@@ -5,7 +5,7 @@ App de entrenamiento para el celular (PWA). Todo el código está en `index.html
 ## Archivos
 - `index.html`: la app completa. La versión visible está al final de Ajustes (constante `APPV`).
 - `gifs/`: animaciones de los ejercicios.
-- `tools/gifs/`: maniquí 3D que genera las animaciones propias.
+- `tools/animaciones/`: cómo se generan las animaciones.
 - `icons/`, `manifest.webmanifest`, `sw.js`: instalación como app y uso sin internet.
 - `LEEME.txt`: pasos para publicarla en un alojamiento con HTTPS.
 
