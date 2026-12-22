@@ -51,6 +51,17 @@ with sync_playwright() as p:
     check('la versión anterior pasa de 10 s a 2 min entre vueltas', g.evaluate("D()[0].blocks.slice(1).map(restOf)") == [120, 120])
     g.click('[data-act=open]'); g.locator('[data-act=rrest][data-d="-15"]').first.click(); g.locator('[data-act=rrest][data-d="-15"]').first.click(); check('se elige la pausa en la rutina', g.evaluate("D()[0].blocks.slice(1).map(restOf)") == [90, 120] and not g.errs, g.errs)
 
+    # voz de hombre incluida
+    g = page(); g.evaluate("vozLoad()"); g.wait_for_timeout(1500)
+    f = g.evaluate("(()=>{const n=DEFAULT.concat(OLD).flatMap(d=>buildSteps(d)).map(x=>x.it.es),L=[...new Set(n)].map(x=>'Cambio. Sigue: '+x).concat(['Diez segundos. Prepárate','Mitad','tres','dos','uno','¡Comienza!','Are you ready?','¡Nuevos récords!','Round 1... Fight!','Final round... Fight!','Ronda 2... ¡Pelea!']);return [!!VZ.buf,L.filter(x=>vozParts(x).some(p=>typeof p!=='string'))]})()")
+    check('la voz de hombre cubre todas las frases', f[0] and not f[1], f)
+    g.evaluate("say('Round 1... Fight!','en')"); r = g.evaluate("[VZ.last,__said.length]"); check('la voz incluida reemplaza a la del celular', r == [['round 1 fight'], 0], r)
+    g.evaluate("say('Cambio. Sigue: Ejercicio raro nuevo')"); g.wait_for_timeout(2200); check('un nombre nuevo lo dice la voz del celular', g.evaluate("__said") == ['Ejercicio raro nuevo'], g.evaluate("__said"))
+    # técnica
+    k = g.evaluate("Object.keys(TEC)"); miss = [f'{x}-{m}' for x in k for m in ('ang', 'bien', 'mal') if not (ROOT / 'tec' / f'{x}-{m}.webp').exists()]; check('existen las animaciones de técnica', not miss, miss)
+    check('todo el HIIT 1 tiene técnica', g.evaluate("D()[0].blocks.slice(1).flatMap(b=>b.items).filter(i=>!TEC[i.gif]).length") == 0)
+    g.click('[data-act=open]'); g.locator('.row', has_text='Sentadilla goblet').click(); g.click('[data-act=tec]'); check('abre técnica con ángulos y mal / bien', g.locator('#sheet .split img').count() == 2 and g.locator('#sheet .deg').count() >= 1 and not g.errs, g.errs)
+
     # datos dañados
     for n, st in {'json roto': '{"routines":[', 'día sin bloques': {'routines': [{'id': 'z', 'name': 'X'}], 'opts': {'migH1': 1}}, 'bloque sin ejercicios': {'routines': [{'id': 'z', 'blocks': [{'id': 'q', 't': 'circuit'}]}], 'opts': {'migH1': 1}}}.items():
         g = page(st); check('abre con ' + n, g.locator('h1').count() == 1 and not g.errs, g.errs)
@@ -69,12 +80,12 @@ with sync_playwright() as p:
     check('sigue leyendo el formato de fuerza', [x['t'] for x in d['blocks']] == ['warm', 'strength', 'circuit', 'cardio'] and d['blocks'][1]['items'][0]['kg'] == 70)
 
     # sesión completa con reloj simulado: martes 22-dic, 21:30 en Chile
-    g = page(clock='2026-12-23T00:30:00Z'); t0 = g.evaluate("Date.now()"); g.locator('[data-act=start]').first.click(); taps = 1; rests = {}; resumed = False
+    g = page(clock='2026-12-23T00:30:00Z'); t0 = g.evaluate("Date.now()"); g.evaluate("S.opts.voz='cel';persist()"); g.locator('[data-act=start]').first.click(); taps = 1; rests = {}; resumed = False
     for _ in range(6000):
-        m, k, done = g.evaluate("[run.mode,run.k,run.done]")
+        m, k, done, ln = g.evaluate("[run.mode,run.k,run.done,run.len]")
         if done: break
         if m == 'ready': g.locator('[data-act=timer],.btn.big[data-act=done]').first.click(); taps += 1
-        if m == 'rest': rests[k] = g.evaluate("run.len")
+        if m == 'rest': rests[k] = ln
         if k == 12 and m == 'timing' and not resumed:
             resumed = True; g.click('[data-act=pause]'); e = g.evaluate("leftMs()"); g.clock.run_for(60000)
             check('la pausa congela el reloj', abs(g.evaluate("leftMs()") - e) < 300)
@@ -86,6 +97,7 @@ with sync_playwright() as p:
     check('termina y guarda los 40 pasos', g.evaluate("S.log[0].items.length") == 40 and not g.errs, g.errs)
     i = next((i for i, x in enumerate(said) if x.startswith('Round 2')), -1); check('el anuncio de ronda no se corta', i >= 0 and '¡Comienza!' not in said[i + 1:i + 2], said[i:i + 3])
     check('CSV con la fecha de Chile', '2026-12-22' in g.evaluate("csvText()") and '2026-12-22' in g.evaluate("csvHist()"))
+    g.click('[data-act=rpe][data-v="8"]'); check('guarda el esfuerzo', g.evaluate("S.log[0].rpe") == 8)
     g.click('[data-act=exit]'); g.click('[data-act=prog]'); check('Progreso muestra ejercicios por tiempo', g.locator('.row', has_text='Slam con balón').count() == 1)
     g.locator('[data-act=ses]').first.click(); g.click('[data-act=sesdel]'); g.click('[data-act=sesdel]'); check('ver y borrar una sesión', g.evaluate("S.log.length") == 0 and not g.errs, g.errs)
 

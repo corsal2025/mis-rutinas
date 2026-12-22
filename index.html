@@ -48,12 +48,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rows{display:flex;flex-direction:column}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%;min-width:0}
 .row:first-child{border-top:0}
-.thumb{width:60px;height:60px;border-radius:8px;background:#f4f6f9;object-fit:contain;flex:none;border:1px solid var(--line)}
+.thumb{width:60px;height:60px;border-radius:8px;background:#d9dee3;object-fit:contain;flex:none;border:1px solid var(--line)}
 .thumb.none{display:grid;place-items:center;background:var(--tint);color:var(--mute);font-size:.7rem;text-align:center;padding:4px}
 .row .t{min-width:0;flex:1}
 .row .n{font-weight:600;overflow-wrap:anywhere}
 .row .p{color:var(--mute);font-size:.9rem;font-variant-numeric:tabular-nums}
-.gifbox{background:#f4f6f9;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;aspect-ratio:1/1;max-width:360px;width:100%;margin:0 auto;overflow:hidden}
+.gifbox{background:#d9dee3;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;aspect-ratio:1/1;max-width:360px;width:100%;margin:0 auto;overflow:hidden}
 .gifbox img,.gifbox video{width:100%;height:100%;object-fit:contain}
 .gifbox.none{background:var(--tint);color:var(--mute);aspect-ratio:2/1;font-weight:600}
 .thumb video{width:100%;height:100%;object-fit:contain}
@@ -104,7 +104,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,.eyebrow{text-align:center}.top>div:only-child{width:100%}.top>h1:only-child,.top>h2:only-child{flex:1}
 .day-card{text-align:center}.block-head{flex-direction:column;align-items:center;text-align:center}
 .sheet .top{position:relative;justify-content:center}.sheet .top h2:not(:only-child){padding:0 96px;flex:1;overflow-wrap:anywhere}.sheet .top h2+.btn{position:absolute;right:0;top:0}
-.inrun #sw{display:none}.liblist{display:flex;flex-direction:column;gap:14px}.nextup{display:flex;align-items:center;gap:14px}.nextup .eyebrow{text-align:left}.nx{width:96px;height:96px;object-fit:contain;background:#f4f6f9;border-radius:10px;flex:none}.sheet>div:focus{outline:none}.imp{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sheet>div>*{flex:none}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.split figure{margin:0;border-radius:12px;overflow:hidden;border:3px solid;background:#d9dee3}.split img{display:block;width:100%;aspect-ratio:1/1}.split figcaption{color:#fff;font-weight:700;text-align:center;padding:5px 0}.split .mal{border-color:#c81e2a}.split .mal figcaption{background:#c81e2a}.split .bien{border-color:#0a7d3b}.split .bien figcaption{background:#0a7d3b}
+.ang>div{align-items:center;gap:12px}.deg{font-family:var(--display);font-weight:700;font-size:1.25rem;white-space:nowrap}.pasos{margin:0;padding-left:34px;display:flex;flex-direction:column;gap:8px}.no{color:#c81e2a}.si{color:#0a7d3b}h3{font-size:1.25rem;margin-top:6px}.rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+:root[data-theme=dark] .no{color:#ff8a92}:root[data-theme=dark] .si{color:#5fd891}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .no{color:#ff8a92}:root:not([data-theme=light]) .si{color:#5fd891}}
+.inrun #sw{display:none}.liblist{display:flex;flex-direction:column;gap:14px}.nextup{display:flex;align-items:center;gap:14px}.nextup .eyebrow{text-align:left}.nx{width:96px;height:96px;object-fit:contain;background:#d9dee3;border-radius:10px;flex:none}.sheet>div:focus{outline:none}.imp{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.dog *{animation:none!important}.confetti{display:none}}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.confetti i{position:absolute;top:-12px;left:var(--x);width:9px;height:14px;background:var(--c);animation:dfall 2.6s linear var(--d) 2 both}
 @keyframes dfall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
@@ -132,6 +135,8 @@ h1,h2,h3,.eyebrow{text-align:center}.top>div:only-child{width:100%}.top>h1:only-
 <script>
 const META={"goblet": {"db": "animación propia de la app", "approx": false}, "remopolea": {"db": "animación propia de la app", "approx": false}, "powerclean": {"db": "animación propia de la app", "approx": false}, "pressinc": {"db": "animación propia de la app", "approx": false}, "rdl": {"db": "animación propia de la app", "approx": false}, "stepup": {"db": "animación propia de la app", "approx": false}, "russian": {"db": "animación propia de la app", "approx": false}, "plancha": {"db": "animación propia de la app", "approx": false}, "kbrot": {"db": "animación propia de la app", "approx": false}, "sentbanco": {"db": "animación propia de la app", "approx": false}, "jumpsquat": {"db": "animación propia de la app", "approx": false}, "remounil": {"db": "animación propia de la app", "approx": false}, "slam": {"db": "animación propia de la app", "approx": false}, "thruster": {"db": "animación propia de la app", "approx": false}, "hipthrust": {"db": "animación propia de la app", "approx": false}, "zancada": {"db": "animación propia de la app", "approx": false}, "granjero": {"db": "animación propia de la app", "approx": false}, "turco": {"db": "animación propia de la app", "approx": false}, "estocada": {"db": "animación propia de la app", "approx": false}, "cuerda": {"db": "animación propia de la app", "approx": false}, "escaladores": {"db": "animación propia de la app", "approx": false}, "sentadilla": {"db": "animación propia de la app", "approx": false}, "banca": {"db": "animación propia de la app", "approx": false}, "pesomuerto": {"db": "animación propia de la app", "approx": false}, "remobarra": {"db": "animación propia de la app", "approx": false}, "militar": {"db": "animación propia de la app", "approx": false}, "jalon": {"db": "animación propia de la app", "approx": false}, "pallof": {"db": "animación propia de la app", "approx": false}, "deadbug": {"db": "animación propia de la app", "approx": false}, "torax": {"db": "animación propia de la app", "approx": false}, "eliptica": {"db": "animación propia de la app", "approx": false}, "bici": {"db": "animación propia de la app", "approx": false}, "skipping": {"db": "animación propia de la app", "approx": false}, "estocadatras": {"db": "animación propia de la app", "approx": false}, "swing": {"db": "animación propia de la app", "approx": false}, "twistpie": {"db": "animación propia de la app", "approx": false}, "sentaire": {"db": "animación propia de la app", "approx": false}, "volante": {"db": "animación propia de la app", "approx": false}, "halo": {"db": "animación propia de la app", "approx": false}, "kbpm": {"db": "animación propia de la app", "approx": false}, "planchabalon": {"db": "animación propia de la app", "approx": false}, "planchapeso": {"db": "animación propia de la app", "approx": false}, "planchatalones": {"db": "animación propia de la app", "approx": false}, "planchaext": {"db": "animación propia de la app", "approx": false}, "mobtobillo": {"db": "animación propia de la app", "approx": false}, "mobcadera": {"db": "animación propia de la app", "approx": false}, "mobhombros": {"db": "animación propia de la app", "approx": false}, "moblumbar": {"db": "animación propia de la app", "approx": false}, "mobescapulas": {"db": "animación propia de la app", "approx": false}, "correr": {"db": "animación propia de la app", "approx": false}};
 const LIB={goblet:'Sentadilla goblet',remopolea:'Remo en polea',powerclean:'Power clean',pressinc:'Press inclinado con mancuernas',rdl:'Peso muerto rumano',stepup:'Step up',russian:'Russian twist',plancha:'Plancha',kbrot:'Rotación de kettlebell',sentbanco:'Sentadilla en banco',jumpsquat:'Sentadilla con salto',remounil:'Remo con mancuerna',slam:'Slam con balón',thruster:'Thruster',hipthrust:'Hip thrust unilateral',zancada:'Zancada con mancuernas',granjero:'Caminata de granjero',turco:'Levantamiento turco',estocada:'Estocada lateral',cuerda:'Cuerda',escaladores:'Escaladores',sentadilla:'Sentadilla con barra',banca:'Press banca',pesomuerto:'Peso muerto',remobarra:'Remo con barra',militar:'Press militar',jalon:'Jalón en polea alta',pallof:'Pallof press',deadbug:'Dead bug',torax:'Tórax en rodillo',eliptica:'Elíptica',bici:'Bicicleta',skipping:'Skipping',estocadatras:'Estocada trasera',swing:'Swing con kettlebell',twistpie:'Twist de pie',sentaire:'Sentadilla sin peso',volante:'Rotación de disco al frente (volante)',halo:'Rotación de disco alrededor de la cabeza (halo)',kbpm:'Peso muerto con kettlebell',planchabalon:'Plancha pasando balón',planchapeso:'Plancha moviendo peso',planchatalones:'Plancha con talones a glúteos',planchaext:'Plancha levantando extremidad',mobtobillo:'Movilidad de tobillo',mobcadera:'Movilidad de cadera',mobhombros:'Movilidad de hombros',moblumbar:'Movilidad lumbar (gato-camello)',mobescapulas:'Movilidad de escápulas',correr:'Trote en el lugar'};
+/* fundamento técnico: ángulos internos (180° = articulación extendida), error frecuente y corrección */
+const TEC={"sentaire": {"a": [["Rodilla", "60° a 90°", "abajo, con el muslo paralelo al suelo o un poco más bajo"], ["Cadera", "45° a 75°", "abajo, según cuánto inclines el tronco"]], "f": ["Pies al ancho de hombros, puntas apenas abiertas.", "Baja llevando la cadera atrás y abajo, con el pecho arriba y los talones apoyados.", "Empuja el suelo y sube con las rodillas en la dirección de los pies."], "e": "Las rodillas se van hacia adentro.", "c": "Empuja las rodillas hacia afuera, en línea con la punta de los pies. Si no puedes, baja menos."}, "goblet": {"a": [["Rodilla", "60° a 90°", "abajo, con el muslo paralelo al suelo o un poco más bajo"], ["Cadera", "45° a 75°", "abajo, según cuánto inclines el tronco"]], "f": ["Kettlebell pegada al pecho, codos hacia abajo.", "Baja entre las piernas con la espalda larga y los talones apoyados.", "Sube empujando el suelo sin despegar la pesa del cuerpo."], "e": "La espalda se redondea y la pesa te tira hacia adelante.", "c": "Pecho arriba y pesa pegada al cuerpo. Baja solo hasta donde la espalda se mantenga recta."}, "slam": {"a": [["Rodilla", "80° a 100°", "al recoger el balón"], ["Cadera", "45° a 65°", "al recoger el balón"], ["Rodilla y cadera", "170° a 180°", "arriba, cuerpo extendido"]], "f": ["Recoge el balón flexionando cadera y rodillas.", "Estírate con el balón sobre la cabeza, abdomen firme.", "Lánzalo al suelo con fuerza y acompaña bajando la cadera."], "e": "Recoger el balón con la espalda redonda y las piernas casi rectas.", "c": "Baja la cadera antes de tomarlo. Trátalo como una sentadilla, también cuando estés cansado."}, "kbpm": {"a": [["Rodilla", "85° a 110°", "abajo"], ["Cadera", "45° a 65°", "abajo"], ["Rodilla y cadera", "170° a 180°", "arriba, sin echarte atrás"]], "f": ["Kettlebell entre los pies, cerca de los tobillos.", "Lleva la cadera atrás con la espalda recta y toma la pesa.", "Empuja el suelo y termina de pie apretando glúteos."], "e": "Levantar con la espalda redondeada.", "c": "Saca pecho y tensa el abdomen antes de despegar la pesa. Si la espalda se curva, baja el peso."}, "swing": {"a": [["Rodilla", "120° a 140°", "atrás: se dobla poco"], ["Cadera", "60° a 75°", "atrás: aquí está el movimiento"], ["Rodilla y cadera", "170° a 180°", "arriba, cuerpo extendido"]], "f": ["Cadera atrás y pesa entre las piernas, espalda recta.", "Extiende la cadera con fuerza: la pesa sube por ese impulso.", "Los brazos solo guían, hasta la altura de los hombros."], "e": "Convertirlo en sentadilla y levantar la pesa con los brazos.", "c": "Dobla poco las rodillas y lleva la cadera hacia atrás, no hacia abajo."}, "planchabalon": {"a": [["Cuerpo", "170° a 180°", "hombro, cadera y tobillo en una línea"]], "f": ["Manos bajo los hombros, pies separados para tener equilibrio.", "Aprieta glúteos y abdomen.", "Pasa el balón de una mano a la otra sin girar la cadera."], "e": "La cadera cae y la zona lumbar se arquea.", "c": "Aprieta glúteos y abdomen. Si la cadera cae, separa más los pies o apoya las rodillas."}, "plancha": {"a": [["Cuerpo", "170° a 180°", "hombro, cadera y tobillo en una línea"], ["Codo", "cerca de 90°", "justo bajo el hombro"]], "f": ["Codos bajo los hombros.", "Empuja el suelo con los antebrazos y aprieta glúteos.", "Respira sin soltar el abdomen."], "e": "La cadera cae y la zona lumbar se arquea.", "c": "Aprieta glúteos y mete levemente la pelvis. Si no aguantas la línea, termina la serie."}, "planchatalones": {"a": [["Rodilla", "50° a 90°", "con el talón hacia el glúteo"], ["Cuerpo", "170° a 180°", "hombro, cadera y rodilla en una línea"]], "f": ["Plancha alta, manos bajo los hombros.", "Flexiona una rodilla y lleva el talón al glúteo.", "Alterna sin mover la cadera."], "e": "La cadera se levanta y el cuerpo queda en V invertida.", "c": "Mantén la cadera a la altura de los hombros y mueve solo la pierna, más lento."}, "twistpie": {"a": [["Rodilla", "135° a 160°", "semiflexionada todo el tiempo"]], "f": ["Pies firmes, rodillas semiflexionadas y peso cerca del pecho.", "Gira el tronco y los hombros juntos.", "Vuelve al centro con control antes de ir al otro lado."], "e": "Mover solo los brazos, sin girar los hombros.", "c": "El peso debe quedar siempre frente al pecho. Si se adelanta, giras con los brazos."}, "estocadatras": {"a": [["Rodilla delantera", "cerca de 90°", "sobre el tobillo"], ["Rodilla trasera", "90° a 110°", "cerca del suelo, sin golpear"], ["Cadera delantera", "90° a 110°", "con el tronco erguido"]], "f": ["Da un paso largo hacia atrás.", "Baja recto, con el peso en el pie delantero.", "Empuja con el talón delantero para volver."], "e": "El tronco se cae hacia adelante.", "c": "Mira al frente y baja en vertical. Si pierdes el equilibrio, usa menos peso."}, "skipping": {"a": [["Cadera", "85° a 100°", "con la rodilla arriba"], ["Rodilla", "60° a 90°", "con la rodilla arriba"]], "f": ["Tronco erguido y mirada al frente.", "Sube la rodilla a la altura de la cadera.", "Apoya suave con la parte delantera del pie y mueve los brazos."], "e": "Echar el tronco atrás y subir poco las rodillas.", "c": "Inclínate apenas hacia adelante. Si te cansas, baja el ritmo antes que la altura."}, "volante": {"a": [["Codo", "100° a 150°", "semiflexionado, nunca bloqueado"]], "f": ["Disco al frente, a la altura del pecho o los hombros.", "Hombros abajo y abdomen firme.", "Gíralo como un volante, lento y parejo a los dos lados."], "e": "Subir los hombros a las orejas y echar el tronco atrás.", "c": "Baja los hombros y acerca el disco. Si sigues compensando, usa un disco más liviano."}, "sentadilla": {"a": [["Rodilla", "60° a 90°", "abajo, con el muslo paralelo al suelo o un poco más bajo"], ["Cadera", "45° a 75°", "abajo, según cuánto inclines el tronco"]], "f": ["Barra sobre los trapecios, manos firmes.", "Baja con el pecho arriba y los talones apoyados.", "Sube empujando el suelo, rodillas en la dirección de los pies."], "e": "Las rodillas se van hacia adentro.", "c": "Empuja las rodillas hacia afuera y baja el peso hasta poder controlarlo."}, "pesomuerto": {"a": [["Rodilla", "85° a 110°", "al despegar la barra"], ["Cadera", "40° a 65°", "al despegar la barra"], ["Rodilla y cadera", "170° a 180°", "arriba"]], "f": ["Barra sobre la mitad del pie, pegada a las canillas.", "Espalda recta y abdomen firme antes de tirar.", "Empuja el suelo y sube la barra pegada al cuerpo."], "e": "Levantar con la espalda redondeada.", "c": "Tensa la espalda antes de despegar. Si se curva, el peso es demasiado."}, "rdl": {"a": [["Rodilla", "140° a 160°", "poco flexionada y fija"], ["Cadera", "65° a 90°", "abajo, según tu flexibilidad"]], "f": ["Parte de pie, con la barra en los muslos.", "Lleva la cadera atrás con la barra pegada a las piernas.", "Baja hasta sentir el estiramiento atrás del muslo y vuelve."], "e": "Bajar de más y redondear la espalda.", "c": "Detente bajo la rodilla o antes, donde la espalda siga recta."}, "remobarra": {"a": [["Rodilla", "120° a 150°", "fija"], ["Cadera", "70° a 90°", "fija, tronco inclinado"], ["Codo", "50° a 70°", "con la barra en el abdomen"]], "f": ["Tronco inclinado, espalda recta y abdomen firme.", "Lleva la barra al abdomen con los codos hacia atrás.", "Bájala con control sin mover el tronco."], "e": "Tirar con la espalda redondeada.", "c": "Saca pecho y baja el peso. El tronco no debe balancearse."}};
 const DICT=[[/turco/i,'turco'],[/plancha.*(bal[oó]n|pelota)/i,'planchabalon'],[/plancha.*tal[oó]n/i,'planchatalones'],[/plancha.*(extremidad|levantando|brazo|pierna)/i,'planchaext'],[/plancha.*(peso|mancuerna|disco)/i,'planchapeso'],[/\bhalo\b|disco.*cabeza/i,'halo'],[/rotaci[oó]n.*disco|disco.*rotaci|volante/i,'volante'],[/(levantamiento|peso muerto).*(kettlebell|pesa rusa)/i,'kbpm'],[/movilidad/i,'mobcadera'],[/cardio a elecci|trote|trotar|correr/i,'correr'],[/skipping/i,'skipping'],[/swing/i,'swing'],[/(estocada|zancada).*(tras|atr[aá]s)|(rear|reverse) lunge/i,'estocadatras'],[/(twist|twits|giro).*(parad|de pie)/i,'twistpie'],[/sentadilla.*(profunda|libre|sin peso)/i,'sentaire'],[/rumano/i,'rdl'],[/goblet|glovet/i,'goblet'],[/remo.*polea|polea.*remo/i,'remopolea'],[/power ?clean/i,'powerclean'],[/press.*inclin/i,'pressinc'],[/step ?up/i,'stepup'],[/russian|rusos?/i,'russian'],[/(kettlebell|pesa rusa).*(rotaci|ocho|8)|rotaci.*(kettlebell|pesa rusa)/i,'kbrot'],[/sentadilla.*banco/i,'sentbanco'],[/sentadilla.*salto|salto.*sentadilla/i,'jumpsquat'],[/remo.*mancuerna/i,'remounil'],[/slam/i,'slam'],[/thruster/i,'thruster'],[/hip ?thrust|puente/i,'hipthrust'],[/zancada/i,'zancada'],[/granjero|farmer/i,'granjero'],[/turco/i,'turco'],[/estocada/i,'estocada'],[/cuerda/i,'cuerda'],[/escalador|mountain/i,'escaladores'],[/peso muerto/i,'pesomuerto'],[/sentadilla|squat/i,'sentadilla'],[/banca/i,'banca'],[/remo/i,'remobarra'],[/militar/i,'militar'],[/jal[oó]n|polea alta/i,'jalon'],[/pallof/i,'pallof'],[/dead ?bug/i,'deadbug'],[/t[oó]rax|rodillo|roler|roller/i,'torax'],[/plancha|plank/i,'plancha'],[/el[ií]ptica/i,'eliptica'],[/bici/i,'bici']];
 const DEFAULT=[
 {id:'h1',name:'Día 1',sub:'HIIT 1 · 60 min',blocks:[
@@ -217,7 +222,7 @@ const OLD=[
 
 /* ---------- estado y guardado ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,auto:true,male:true,restDef:60,roundDef:120,keep:false};
+const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,auto:true,male:true,restDef:60,roundDef:120,voz:'app',cmp:false,keep:false};
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 let hadLS=false,quotaMsg=false;try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j){S=Object.assign(S,JSON.parse(j));hadLS=true}}catch(e){}
 /* deja los datos en una forma segura: ids y GIF válidos, números reales, bloques con ejercicios */
@@ -442,6 +447,20 @@ function media(it,cls){
   return cls==='thumb'?`<div class="thumb none">sin animación</div>`:'';
 }
 const hasMedia=it=>!!(MED[it.id]||it.gif);
+const tecOf=it=>!MED[it.id]&&it.gif?TEC[it.gif]:null;
+function splitHtml(g){return `<div class="split"><figure class="mal"><figcaption>✕ Mal</figcaption><img src="tec/${g}-mal.webp" alt="Forma incorrecta" decoding="async"></figure><figure class="bien"><figcaption>✓ Bien</figcaption><img src="tec/${g}-bien.webp" alt="Forma correcta" decoding="async"></figure></div>`}
+/* en el entrenamiento se puede dejar fija la pantalla dividida */
+function runMedia(it){const t=tecOf(it);if(!t)return bigMedia(it);
+  return (S.opts.cmp?splitHtml(it.gif)+`<div class="note center"><b>Evita:</b> ${E(t.e)}</div>`:bigMedia(it))+`<div class="pair"><button class="btn sm" data-act="cmp">${S.opts.cmp?'Ver solo el movimiento':'Ver mal / bien'}</button><button class="btn sm" data-act="tec" data-g="${it.gif}" data-n="${E(it.es)}">Técnica y ángulos</button></div>`}
+function tecSheet(g,name){const t=TEC[g];if(!t)return;
+  sheet(`<div class="top"><h2>${E(name||LIB[g])}</h2><button class="btn ghost" data-act="close">Cerrar</button></div>
+  <div class="gifbox"><img class="big" src="tec/${g}-ang.webp" alt="Movimiento con ángulos medidos" decoding="async"></div>
+  <h3>Ángulos de referencia</h3><div class="card hist ang">${t.a.map(x=>`<div><span><b>${E(x[0])}</b><br><span class="note">${E(x[2])}</span></span><span class="deg">${E(x[1])}</span></div>`).join('')}</div>
+  <div class="note center">180° es la articulación completamente estirada. Los números sobre la figura son los de la animación; los tuyos cambian según tu cuerpo y tu movilidad.</div>
+  <h3>Mal y bien</h3>${splitHtml(g)}
+  <div class="card"><p><b class="no">Error frecuente:</b> ${E(t.e)}</p><p><b class="si">Corrección:</b> ${E(t.c)}</p></div>
+  <h3>Cómo se hace</h3><ol class="card pasos">${t.f.map(x=>`<li>${E(x)}</li>`).join('')}</ol>
+  <div class="note center">Guía general: no reemplaza a tu entrenador. Si duele, detente.</div>`)}
 function bigMedia(it){return `<div class="gifbox${hasMedia(it)?'':' none'}">${hasMedia(it)?media(it,'big'):'Sin animación'}</div>`}
 function dayMins(d){let t=0;const pr=Math.max(0,+S.opts.prep||0),st=buildSteps(d);st.forEach((x,i)=>{const it=x.it;t+=it.interval?it.interval.total:it.secs||(it.reps||10)*3*(it.side?2:1);t+=x.rest;if((it.secs||it.interval)&&!(i&&(st[i-1].rest||chained(st[i-1],x))))t+=pr});return Math.max(1,Math.round(t/60))}
 function blockSummary(b){
@@ -539,6 +558,7 @@ function showDetail(id){
   const f=find(id);if(!f)return;const it=f.it,m=META[it.gif]||{};
   sheet(`<div class="top"><h2>${E(it.es)}</h2><button class="btn ghost" data-act="close">Cerrar</button></div>${bigMedia(it)}
     <div class="run-presc" style="font-size:2rem">${E(presc(it))}</div>
+    ${tecOf(it)?`<button class="btn primary" data-act="tec" data-g="${it.gif}" data-n="${E(it.es)}">Técnica, ángulos y mal / bien</button>`:''}
     ${it.note?`<div class="note">${E(it.note)}</div>`:''}
     ${S.notes[it.id]?`<div class="note"><b>Tu nota:</b> ${E(S.notes[it.id])}</div>`:''}
     ${!MED[it.id]&&m.db?`<div class="note">Referencia: ${E(m.db)}${m.approx?' <span class="warn">· referencial, no es exactamente el mismo ejercicio</span>':''}</div>`:''}
@@ -695,11 +715,11 @@ function renderProg(){
   return `<div class="top"><button class="btn ghost" data-act="home">← Rutinas</button></div><div><div class="eyebrow">Historial</div><h1>Progreso</h1></div>`+
   (rows.length?`<section class="card"><div class="hist">${rows.map(r=>`<button class="row" data-act="exprog" data-id="${r.id}"><span class="t"><span class="n">${E(r.nm)}</span><br><span class="p">${r.h.length} sesión${r.h.length>1?'es':''}${r.best?' · máximo '+r.best+' kg':''}</span></span><span class="chip">Ver</span></button>`).join('')}</div></section>`
    :`<section class="card center"><p class="note">Todavía no hay sesiones. Termina un entrenamiento y aparecerán aquí tus pesos y repeticiones.</p></section>`)+
-  (S.log.length?`<h2>Sesiones</h2><section class="card"><div class="hist">${S.log.slice(-30).reverse().map(s=>`<button class="row" data-act="ses" data-id="${s.at}"><span class="t"><span class="n">${E(s.dayName||'Sesión')}</span>${s.part?' <span class="chip">parcial</span>':''}<br><span class="p">${new Date(s.at).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}${s.dur?' · '+(+s.dur)+' min':''}${s.vol?' · '+Math.round(s.vol)+' kg':''}</span></span><span class="chip">Ver</span></button>`).join('')}</div></section>`:'');
+  (S.log.length?`<h2>Sesiones</h2><section class="card"><div class="hist">${S.log.slice(-30).reverse().map(s=>`<button class="row" data-act="ses" data-id="${s.at}"><span class="t"><span class="n">${E(s.dayName||'Sesión')}</span>${s.part?' <span class="chip">parcial</span>':''}<br><span class="p">${new Date(s.at).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}${s.dur?' · '+(+s.dur)+' min':''}${s.rpe?' · esfuerzo '+(+s.rpe):''}${s.vol?' · '+Math.round(s.vol)+' kg':''}</span></span><span class="chip">Ver</span></button>`).join('')}</div></section>`:'');
 }
 function sesSheet(at){const x=S.log.find(l=>l.at===+at);if(!x)return;const g=new Map();
   (x.items||[]).forEach(i=>{const k=i.id;if(!g.has(k))g.set(k,{es:i.es,a:[]});g.get(k).a.push(i)});
-  sheet(`<div class="top"><h2>${E(x.dayName||'Sesión')}</h2><button class="btn ghost" data-act="close">Cerrar</button></div><div class="note">${new Date(x.at).toLocaleString('es-CL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}${x.dur?' · '+(+x.dur)+' min':''}</div>
+  sheet(`<div class="top"><h2>${E(x.dayName||'Sesión')}</h2><button class="btn ghost" data-act="close">Cerrar</button></div><div class="note">${new Date(x.at).toLocaleString('es-CL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}${x.dur?' · '+(+x.dur)+' min':''}${x.rpe?' · esfuerzo '+(+x.rpe)+' de 10':''}</div>
   <div class="card hist">${[...g.values()].map(r=>{const kg=Math.max(0,...r.a.map(i=>i.kg||0)),rp=r.a.reduce((a,i)=>a+(i.reps||0),0),sc=r.a.reduce((a,i)=>a+(i.secs||0),0);return `<div><span>${E(r.es)}</span><span>${[r.a.length+'×',rp?rp+' reps':'',sc?fs(sc):'',kg?fk(kg)+' kg':''].filter(Boolean).join(' · ')}</span></div>`}).join('')||'<p class="note">Sin detalle.</p>'}</div>
   <button class="btn danger" data-act="sesdel" data-id="${x.at}">Eliminar esta sesión</button>`)}
 function chartSVG(pts,key,unit){
@@ -793,6 +813,7 @@ function finale(){
   if(S.opts.pr&&run&&run.sum&&run.sum.prs.length)say(run.sum.prs.length>1?'¡Nuevos récords!':'¡Nuevo récord!','es',S.opts.dog)
 }
 function startRun(i){
+  if(S.opts.voz!=='cel')vozLoad();
   const o=typeof i==='object'?i:null,d=o?o.d:D()[i];if(!d)return;if(!buildSteps(d).length){aviso('Este día no tiene ejercicios todavía. Agrégalos en Ver rutina → Editar.');return}if(o)i=o.i;
   run={d,i,steps:buildSteps(d),k:0,mode:'ready',end:0,start:0,len:0,last:-1,done:false,rec:[],t0:Date.now(),reps:null};
   beep(1,1);try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
@@ -817,7 +838,7 @@ function askExit(){
 function togglePause(){
   if(!run||run.done||run.mode==='ready')return;const now=Date.now();
   if(run.paused){const d=now-run.paused;run.end+=d;if(run.mode==='timing')run.start+=d;run.paused=0}
-  else{run.paused=now;try{speechSynthesis.cancel()}catch(e){}}
+  else{run.paused=now;vozStop();try{speechSynthesis.cancel()}catch(e){}}
   render()}
 const isTimed=s=>!!(s&&(s.it.secs||s.it.interval));
 /* tras un descanso, el siguiente ejercicio con tiempo parte solo; sin descanso, usa la preparación */
@@ -825,7 +846,7 @@ function autoGo(rested){if(!run||run.done||!S.opts.auto||!isTimed(cur()))return 
 /* dentro de un circuito sin pausa, un ejercicio con tiempo sigue al otro de inmediato */
 const chained=(p,n)=>!!(p&&n&&S.opts.auto&&p.b===n.b&&p.b.t==='circuit'&&isTimed(p)&&isTimed(n));
 const leftMs=()=>run.end-(run.paused||Date.now());
-function endRun(){run&&(run.done=true);saveRun();keepAlive(false);stopMusic();try{speechSynthesis.cancel()}catch(e){}run=null;clearInterval(tickId);unlock();render()}
+function endRun(){vozStop();run&&(run.done=true);saveRun();keepAlive(false);stopMusic();try{speechSynthesis.cancel()}catch(e){}run=null;clearInterval(tickId);unlock();render()}
 function cur(){return run.steps[run.k]}
 function record(){
   const s=cur(),it=s.it;run.rec=run.rec.filter(r=>r.k!==run.k);
@@ -843,6 +864,7 @@ function next(){
   run.k++;run.mode='ready';run.last=-1;run.reps=null;run.paused=0;
   if(run.k>=run.steps.length)finishRun();else roundCue();
 }
+const rpeTip=v=>!v?'':`<p class="note">${v<=4?'Te quedó fácil. Si la técnica se mantuvo, la próxima sube un poco el peso.':v<=7?'Buen punto de trabajo. Mantén los pesos.':v<=8?'Exigente. Repite los mismos pesos antes de subir.':'Al límite. La próxima alarga la pausa entre vueltas o baja el peso.'}</p>`;
 function finishRun(){
   run.done=true;
   const prev=S.log.flatMap(s=>s.items||[]);const prs=[];
@@ -862,7 +884,23 @@ function pickVoice(L){
   for(const re of tiers){const v=vs.find(x=>re.test(x.lang));if(v)return v}
   return null;
 }
-function say(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||((L==='es'&&S.opts.male&&!S.opts.voiceName&&v&&!isMale(v))?.65:1);u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
+/* voz de hombre incluida en la app: frases grabadas en voz/voz.mp3; lo que no esté grabado lo dice la voz del celular */
+const VZ={map:null,buf:null,src:[],end:0,tm:0,load:null};
+function vozLoad(){if(VZ.load)return VZ.load;const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  return VZ.load=(async()=>{const[m,b]=await Promise.all([fetch('voz/voz.json').then(r=>r.json()),fetch('voz/voz.mp3').then(r=>r.arrayBuffer())]);VZ.buf=await new O(1,1,24000).decodeAudioData(b);VZ.map=m})().catch(()=>{VZ.load=null})}
+function vozStop(){clearTimeout(VZ.tm);VZ.src.forEach(x=>{try{x.stop()}catch(e){}});VZ.src=[];VZ.end=0}
+function vozParts(t){const k=libKey(t);if(!k)return[];if(VZ.map[k])return[k];
+  return String(t).replace(/Sigue: /,'Sigue. ').split(/[.!]+\s+/).filter(x=>libKey(x)).map(x=>VZ.map[libKey(x)]?libKey(x):{t:x})}
+function vozSay(t,q){
+  if(!VZ.buf||!VZ.map)return false;const P=vozParts(t);if(!P.some(x=>typeof x==='string'))return false;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    if(!q){vozStop();try{speechSynthesis.cancel()}catch(e){}}
+    let at=Math.max(ac.currentTime+.03,q?VZ.end:0),miss=[];
+    for(const x of P){if(typeof x!=='string'){miss.push(x.t);continue}const[o,d]=VZ.map[x],n=ac.createBufferSource(),g=ac.createGain();n.buffer=VZ.buf;g.gain.value=1;n.connect(g);g.connect(ac.destination);n.start(at,o,d+.02);VZ.src.push(n);at+=d+.1}
+    VZ.end=at;VZ.last=P;if(miss.length)VZ.tm=setTimeout(()=>sayTel(miss.join('. '),'es',true),(at-ac.currentTime)*1000);
+    return true}catch(e){return false}}
+function say(t,L,q,o){if(String(t).trim()&&S.opts.voz!=='cel'&&vozSay(t,q))return;if(!q)vozStop();sayTel(t,L,q,o)}
+function sayTel(t,L,q,o){try{const ss=window.speechSynthesis;if(!ss)return;L=L||'es';const u=new SpeechSynthesisUtterance(t),v=pickVoice(L);u.lang=v?v.lang:(L==='es'?'es-CL':'en-US');if(v)u.voice=v;u.rate=(o&&o.rate)||1.05;u.pitch=(o&&o.pitch)||((L==='es'&&S.opts.male&&!S.opts.voiceName&&v&&!isMale(v))?.65:1);u.volume=1;if(!q)ss.cancel();ss.speak(u)}catch(e){}}
 function sfx(id){try{if(MED[id]){const a=new Audio(MED[id].url);a.play().catch(()=>{})}}catch(e){}}
 function startTimed(){
   try{const ss=window.speechSynthesis;if(ss){const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch(e){}
@@ -935,6 +973,7 @@ function renderRun(){
     ${m.prs.length&&S.opts.pr?`<div class="confetti" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*.3}s;--c:${['#ff2bd6','#2bf5ff','#ffe62b','#7cff6b'][i%4]}"></i>`).join('')}</div>`:''}
     ${m.prs.length?`<div style="margin-top:10px"><div class="eyebrow">🏆 Récords de peso</div>${m.prs.map(p=>`<div><b>${E(p.es)}</b> ${p.kg} kg <span class="note">(antes ${p.old})</span></div>`).join('')}</div>`:''}
     <p class="note">Quedó guardado en tu historial.</p></section>
+    <section class="card center"><h2>¿Qué tan duro estuvo?</h2><div class="note">1 es muy fácil, 10 es al límite</div><div class="rpe">${Array.from({length:10},(_,i)=>`<button class="btn sm${(S.log[S.log.length-1]||{}).rpe===i+1?' primary':''}" data-act="rpe" data-v="${i+1}">${i+1}</button>`).join('')}</div>${rpeTip((S.log[S.log.length-1]||{}).rpe)}</section>
     <button class="btn sm" data-act="dlbk">Guardar copia en un archivo</button>
     <button class="btn primary big" data-act="exit">Volver al inicio</button>`}
   const s=cur(),it=s.it,n=run.steps.length;
@@ -945,10 +984,11 @@ function renderRun(){
     return head+`<div class="eyebrow center">${E(s.lab)}</div><div class="phase rest">${run.paused?'En pausa':s.aft?'Pausa larga':s.gp?'Cambio':s.b.t==='circuit'&&s.R>1?'Pausa entre vueltas':'Descanso'}</div><div class="clock" id="clock">${mmss(Math.ceil(leftMs()/1000))}</div>
       <div class="card nextup">${hasMedia(nx.it)?media(nx.it,'nx'):''}<div><div class="eyebrow">Sigue</div><div class="run-name" style="font-size:1.6rem">${E(nx.it.es)}</div><div class="note">${E(nx.lab)}</div></div></div>
       ${kgHtml(nx.it)}
-      <div class="pair"><button class="btn" data-act="sub15">−15 s</button><button class="btn" data-act="add15">+15 s</button></div><button class="btn" data-act="pause">${run.paused?'▶ Seguir':'❚❚ Pausar'}</button><button class="btn primary big" data-act="skiprest">${s.gp?'Empezar ya':'Saltar descanso'}</button>`;
+      <div class="pair"><button class="btn" data-act="sub15">−15 s</button><button class="btn" data-act="add15">+15 s</button></div><button class="btn" data-act="pause">${run.paused?'▶ Seguir':'❚❚ Pausar'}</button><button class="btn primary big" data-act="skiprest">${s.gp?'Empezar ya':'Saltar descanso'}</button>
+      ${tecOf(nx.it)&&run.len>=30?splitHtml(nx.it.gif)+`<div class="note center"><b>Evita:</b> ${E(tecOf(nx.it).e)}</div><button class="btn sm" data-act="tec" data-g="${nx.it.gif}" data-n="${E(nx.it.es)}">Técnica y ángulos</button>`:''}`;
   }
   if(run.mode==='prep'){
-    return head+`<div class="eyebrow center">${E(s.lab)}</div>${bigMedia(it)}<h2 class="run-name center">${E(it.es)}</h2>
+    return head+`<div class="eyebrow center">${E(s.lab)}</div>${runMedia(it)}<h2 class="run-name center">${E(it.es)}</h2>
       <div class="phase rest">${run.paused?'En pausa':'Prepárate'}</div><div class="clock" id="clock">${mmss(Math.ceil(leftMs()/1000))}</div>
       <div class="pair"><button class="btn" data-act="pause">${run.paused?'▶ Seguir':'❚❚ Pausar'}</button><button class="btn" data-act="cancelprep">Cancelar</button></div>`;
   }
@@ -972,7 +1012,7 @@ function renderRun(){
       <button class="btn primary big" data-act="${timed?'timer':'done'}">${label}</button>
       <div class="pair"><button class="btn" data-act="prev" ${run.k?'':'disabled'}>Anterior</button><button class="btn" data-act="skip">Saltar</button></div>`;
   }
-  return head+`<div class="eyebrow center">${E(s.lab)}</div>${bigMedia(it)}
+  return head+`<div class="eyebrow center">${E(s.lab)}</div>${runMedia(it)}
     <h2 class="run-name center">${E(it.es)}</h2>${it.note?`<div class="note center">${E(it.note)}</div>`:''}${body}${nin}`;
 }
 
@@ -988,7 +1028,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='22-dic b';
+const APPV='22-dic c';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -1006,7 +1046,9 @@ function settingsSheet(){
   <label class="chk"><input type="checkbox" id="op-big"${c('big')}> Pantalla grande durante el entrenamiento (letras enormes para leer a distancia).</label>
   <label class="chk"><input type="checkbox" id="op-warm"${c('warm')}> Mostrar series de aproximación antes de la primera serie de fuerza.</label>
   <div class="eyebrow">Inicio de cada ejercicio con tiempo</div>
-  ${voiceBox()}
+  <label>Voz de la app<select id="op-voz"><option value="app"${S.opts.voz!=='cel'?' selected':''}>Hombre (incluida en la app)</option><option value="cel"${S.opts.voz==='cel'?' selected':''}>Voz del celular</option></select></label>
+  <button class="btn sm" data-act="vozprueba">Escuchar esta voz</button>
+  ${S.opts.voz==='cel'?voiceBox():'<div class="note">Suena igual en cualquier teléfono y sin internet. Si agregas un ejercicio con un nombre nuevo, ese nombre lo dice la voz del celular.</div>'}
   <label class="chk"><input type="checkbox" id="op-coach"${c('coach')}> Voz en los cronómetros: cuenta "tres, dos, uno" antes de empezar, y avisa "mitad" y "diez segundos".</label>
   <label class="chk"><input type="checkbox" id="op-auto"${c('auto')}> Encadenar solo: al terminar un ejercicio con tiempo o un descanso, el siguiente ejercicio con tiempo parte sin tocar la pantalla.</label>
   <label>Segundos de preparación (0 para empezar de inmediato)<input type="number" id="op-prep" inputmode="numeric" min="0" max="60" value="${Math.max(0,Math.min(60,Math.round(+S.opts.prep)||0))}"></label>
@@ -1146,6 +1188,7 @@ document.addEventListener('click',e=>{
   else if(a==='droppart'){closeSheet();if(run)endRun();else saveRun()}
   else if(a==='done'){finishStep()}
   else if(a==='timer'){startTimed()}
+  else if(a==='vozprueba'){(S.opts.voz==='cel'?Promise.resolve():vozLoad()).then(()=>{say('¡Hola! Esta es mi voz.');say('Round 2... Fight!','en',true,{pitch:.5,rate:.8})})}
   else if(a==='testvoice'){const i=$('#op-voiceText');say((i&&i.value.trim())||'¡Comienza!')}
   else if(a==='testround'){const l=roundLine(2,3,($('#op-roundStyle')||{}).value||S.opts.roundStyle,($('#op-roundText')||{}).value||S.opts.roundText);if(($('#op-roundStyle')||{}).value==='file')sfx('round-sfx');else if(l)say(l[0],l[1],false,l[2])}
   else if(a==='rescanvoices'){try{speechSynthesis.getVoices()}catch(e){}refreshVoiceBox();setTimeout(refreshVoiceBox,1200)}
@@ -1156,6 +1199,9 @@ document.addEventListener('click',e=>{
   else if(a==='skip'){next();render();saveRun()}
   else if(a==='prev'){run.k=Math.max(0,run.k-1);run.mode='ready';run.reps=null;run.paused=0;render();saveRun()}
   else if(a==='skiprest'){next();if(!autoGo(false))render();saveRun()}
+  else if(a==='tec'){tecSheet(t.dataset.g,t.dataset.n)}
+  else if(a==='cmp'){S.opts.cmp=!S.opts.cmp;persist();render()}
+  else if(a==='rpe'){const l=S.log[S.log.length-1];if(l&&run&&run.done){l.rpe=+t.dataset.v;persist();render()}}
   else if(a==='add15'){run.end+=15000;if(run.paused)render();else tick()}
   else if(a==='sub15'){run.end=Math.max((run.paused||Date.now())+3000,run.end-15000);if(run.paused)render();else tick()}
   else if(a==='rrest'){const b=curBlock(t.dataset.b);if(b){b.rest=Math.max(15,Math.min(600,restOf(b)+(+t.dataset.d)));persist();view.keep=true;render()}}
@@ -1196,6 +1242,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='op-restDef'){const v=Math.round(+e.target.value);S.opts.restDef=isNaN(v)?60:Math.max(0,Math.min(600,v));e.target.value=S.opts.restDef;persist();return}
   if(e.target.id==='op-bar'){const v=parseFloat(String(e.target.value).replace(',','.'));S.opts.bar=isNaN(v)?20:Math.max(0,Math.min(60,v));e.target.value=S.opts.bar;persist();return}
   if(e.target.id==='bk-file'){const f=e.target.files[0],n=$('#bk-msg');if(!f)return;try{applyBackup(JSON.parse(await f.text()),true);closeSheet();view={name:'home'};render();aviso('Archivo importado. Se sumaron sus sesiones.')}catch(x){if(n)n.textContent='Ese archivo no es un respaldo válido.'}return}
+  if(e.target.id==='op-voz'){S.opts.voz=e.target.value;persist();if(S.opts.voz!=='cel')vozLoad();settingsSheet();return}
   if(e.target.id==='op-voiceName'){if(e.target.value)S.opts.voiceName=e.target.value;else delete S.opts.voiceName;persist();say('¡Hola! Esta es mi voz.');return}
   if(e.target.id==='op-roundfile'){const f=e.target.files[0],n=$('#op-roundnote');if(!f)return;if(f.size>5*1024*1024){n.textContent='Pesa más de 5 MB. Usa uno más corto.';return}n.textContent=(await mediaPut('round-sfx',f))?'Guardado en este dispositivo.':'No se pudo guardar en este navegador.';settingsSheet();return}
   if(e.target.id==='op-roundStyle'){S.opts.roundStyle=e.target.value;persist();return}
@@ -1234,6 +1281,6 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;fresh=true;apply()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{});apply()}})}).catch(()=>{});
 }
-migrate();render();offerResume();
+migrate();render();offerResume();if(S.opts.voz!=='cel')setTimeout(vozLoad,1200);
 </script>
 </body></html>

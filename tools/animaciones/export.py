@@ -78,7 +78,12 @@ S='proxies/clothes/male_casualsuit06/textures/male_casualsuit06_'
 ao=I(S+'ao.png').convert('L');df=I(S+'diffuse.png').convert('RGB')
 def tint(c,k=.45):
   a=np.asarray(ao.resize((1024,1024),3),float)/255;a=1-(1-a)*k;return Image.fromarray((a[:,:,None]*np.array(c)).clip(0,255).astype(np.uint8))
-out['tex']=dict(skin=img(I('skins/young_caucasian_male/textures/young_lightskinned_male_diffuse2.png').convert('RGB').resize((2048,2048),3)),shirt=img(tint((34,78,214),.35)),short=img(tint((38,42,52),.35)),nrm=img(I(S+'normal.png').convert('RGB')),hair=img(I('proxies/hair/short02/textures/short02_diffuse.png').convert('RGBA')))
+def cloth(c,k):
+  rg=np.random.default_rng(3);a=np.asarray(ao.resize((1024,1024),3),float)/255;a=np.clip(1-(1-a)*k,0,1)
+  L=np.asarray(df.resize((1024,1024),3).convert('L').filter(ImageFilter.GaussianBlur(2)),float);L=np.clip(L/np.percentile(L,85),.6,1.08);L=L*.5+.5
+  n=rg.normal(0,1,(1024,1024));from_=__import__('scipy.ndimage',fromlist=['x']);n=from_.gaussian_filter(n,(1.6,.5));n/=n.std();f=1+n*.055
+  return Image.fromarray(((a*L*f)[:,:,None]*np.array(c)).clip(0,255).astype(np.uint8))
+out['tex']=dict(skin=img(I('skins/young_caucasian_male/textures/young_lightskinned_male_diffuse2.png').convert('RGB').resize((2048,2048),3)),shirt=img(cloth((38,74,172),.95)),short=img(tint((38,42,52),.35)),nrm=img(I(S+'normal.png').convert('RGB')),hair=img(I('proxies/hair/short02/textures/short02_diffuse.png').convert('RGBA')))
 s=np.asarray(I('proxies/clothes/shoes05/textures/shoes05_diffuse.png').convert('RGBA'),float).copy() if 0 else np.asarray(I('proxies/clothes/shoes02/textures/shoes02_diffuse.png').convert('RGBA'),float).copy()
 g=s[:,:,:3].mean(2,keepdims=True);s[:,:,:3]=(g-g.mean())*.55+205;out['tex']['shoe']=img(Image.fromarray(s.clip(0,255).astype(np.uint8)).convert('RGB').filter(ImageFilter.GaussianBlur(.6)))
 import glob

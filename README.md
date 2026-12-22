@@ -6,6 +6,8 @@ App de entrenamiento para el celular (PWA). Todo el código está en `index.html
 - `index.html`: la app completa. La versión visible está al final de Ajustes (constante `APPV`).
 - `gifs/`: animaciones de los ejercicios.
 - `tools/animaciones/`: cómo se generan las animaciones.
+- `tec/`: animaciones de técnica (ángulos, mal y bien).
+- `voz/`: voz de hombre generada con Kokoro (Apache 2.0); el script está en `tools/voz/`.
 - `icons/`, `manifest.webmanifest`, `sw.js`: instalación como app y uso sin internet.
 - `LEEME.txt`: pasos para publicarla en un alojamiento con HTTPS.
 
