@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,.eyebrow{text-align:center}.top>div:only-child{width:100%}.top>h1:only-child,.top>h2:only-child{flex:1}
 .day-card{text-align:center}.block-head{flex-direction:column;align-items:center;text-align:center}
 .sheet .top{position:relative;justify-content:center}.sheet .top h2:not(:only-child){padding:0 96px;flex:1;overflow-wrap:anywhere}.sheet .top h2+.btn{position:absolute;right:0;top:0}
-.inrun #sw{display:none}.liblist{display:flex;flex-direction:column;gap:14px}.nextup{display:flex;align-items:center;gap:14px}.nx{width:96px;height:96px;object-fit:contain;background:#f4f6f9;border-radius:10px;flex:none}.sheet>div:focus{outline:none}.imp{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inrun #sw{display:none}.liblist{display:flex;flex-direction:column;gap:14px}.nextup{display:flex;align-items:center;gap:14px}.nextup .eyebrow{text-align:left}.nx{width:96px;height:96px;object-fit:contain;background:#f4f6f9;border-radius:10px;flex:none}.sheet>div:focus{outline:none}.imp{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.dog *{animation:none!important}.confetti{display:none}}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.confetti i{position:absolute;top:-12px;left:var(--x);width:9px;height:14px;background:var(--c);animation:dfall 2.6s linear var(--d) 2 both}
 @keyframes dfall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
@@ -140,13 +140,13 @@ const DEFAULT=[
   {id:'h1-mov',es:'Movilidad rápida cuerpo completo',gif:'mobcadera',secs:120},
   {id:'h1-sen',es:'Sentadilla profunda A/C',gif:'sentaire',sets:2,reps:15},
   {id:'h1-ski',es:'Skipping',gif:'skipping',sets:2,secs:15}]},
- {id:'h1b',t:'circuit',title:'HIIT 1 · kettlebell + balón',rounds:3,rest:10,gap:10,after:300,items:[
+ {id:'h1b',t:'circuit',title:'HIIT 1 · kettlebell + balón',rounds:3,rest:0,gap:10,after:300,items:[
   {id:'h1-gob',es:'Sentadilla goblet',gif:'goblet',secs:40,kg:10,eq:'kettlebell'},
   {id:'h1-sla',es:'Slam con balón',gif:'slam',secs:40,kg:10,eq:'balon'},
   {id:'h1-lev',es:'Levantamiento con kettlebell',gif:'kbpm',secs:40,kg:10,eq:'kettlebell'},
   {id:'h1-swi',es:'Swing con kettlebell',gif:'swing',secs:40,kg:10,eq:'kettlebell'},
   {id:'h1-pla',es:'Plancha dinámica pasando balón',gif:'planchabalon',secs:40}]},
- {id:'h1c',t:'circuit',title:'HIIT 2 · mancuerna y disco',rounds:3,rest:10,gap:10,items:[
+ {id:'h1c',t:'circuit',title:'HIIT 2 · mancuerna y disco',rounds:3,rest:0,gap:10,items:[
   {id:'h1-twi',es:'Twist parado',gif:'twistpie',secs:40,kg:10,eq:'mancuerna'},
   {id:'h1-est',es:'Estocada trasera',gif:'estocadatras',secs:40,kg:10,eq:'mancuerna'},
   {id:'h1-sk2',es:'Skipping',gif:'skipping',secs:40},
@@ -217,7 +217,7 @@ const OLD=[
 
 /* ---------- estado y guardado ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,auto:true,male:true,restDef:60,keep:false};
+const OPTS0={smart:false,suggest:true,big:false,theme:'auto',warm:true,voice:true,voiceText:'¡Comienza!',prep:10,roundStyle:'arcade',roundText:'',dog:true,bar:20,pr:true,coach:true,auto:true,male:true,restDef:60,roundDef:120,keep:false};
 let S={routines:null,weights:{},log:[],sessions:[],notes:{},opts:{}};
 let hadLS=false,quotaMsg=false;try{const j=localStorage.getItem('rutina-v2')||localStorage.getItem('rutina-v1');if(j){S=Object.assign(S,JSON.parse(j));hadLS=true}}catch(e){}
 /* deja los datos en una forma segura: ids y GIF válidos, números reales, bloques con ejercicios */
@@ -276,9 +276,10 @@ function useLib(id,b){const it=S.lib.find(x=>x.id===id);if(!it||!b||!b.items)ret
 /* El 21-dic-2026 las rutinas antiguas se cambiaron por las nuevas (Día 1 = HIIT 1). Una sola vez, con copia previa. */
 function migrate(){
   migrate1();migrate3();migrate4();
-  if(S.opts.migH2)return;S.opts.migH2=1;
-  const d=S.routines.find(x=>x.id==='h1');if(d)d.blocks.forEach(b=>{if(/^h1[bc]$/.test(b.id)&&b.gap===20){b.gap=10;if(b.rest===60)b.rest=10}(b.items||[]).forEach(i=>{if(i.id==='h1-lev'&&/quedó cortado/.test(i.note||''))delete i.note})});
+  if(S.opts.migH2){migrate5();return}S.opts.migH2=1;
+  const d=S.routines.find(x=>x.id==='h1');if(d)d.blocks.forEach(b=>{if(/^h1[bc]$/.test(b.id)&&b.gap===20){b.gap=10;if(b.rest===60)b.rest=0}(b.items||[]).forEach(i=>{if(i.id==='h1-lev'&&/quedó cortado/.test(i.note||''))delete i.note})});
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
+  migrate5();
 }
 /* 10 kg en los ejercicios con carga del HIIT 1, sin pisar pesos que ya hayas anotado */
 function migrate3(){
@@ -294,6 +295,12 @@ function migrate4(){
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
 }
 const itemsRaw=d=>d.blocks.flatMap(b=>b.items||[b.item]);
+/* pausa entre vueltas: 2 min por defecto en lugar de los 10 s anteriores */
+function migrate5(){
+  if(S.opts.migH5)return;S.opts.migH5=1;
+  S.routines.forEach(d=>d.blocks.forEach(b=>{if(b.t==='circuit'&&b.rest===10&&b.gap===10)b.rest=0}));
+  try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
+}
 function migrate1(){
   if(S.opts.migH1)return;S.opts.migH1=1;snapBefore();
   const gone=S.routines.filter(d=>/^d[123]$/.test(d.id)||(d.name==='Día 1'&&d.blocks.some(b=>(b.items||[]).some(x=>/^pausa entre hiit/i.test(x.es)))));
@@ -358,7 +365,7 @@ function cloudPush(){
   const m=new Map();S.log.concat(rl).forEach(x=>m.set(x.at,x));S.log=[...m.values()].sort((a,b)=>a.at-b.at);
   cloud.logs=new Set(rl.map(x=>x.at));
   if(snap.exists){const r0=snap.data()||{},r=r0.routines?sane(clone(r0)):{u:0,opts:{},lib:[],body:[]};
-    if((r.u||0)>(S.u||0)){S.routines=r.routines||S.routines;S.weights=Object.assign({},S.weights,r.weights||{});S.notes=Object.assign({},S.notes,r.notes||{});S.opts=Object.assign({},OPTS0,S.opts,r.opts||{});S.plan=r.plan||S.plan;S.sessions=r.sessions||S.sessions;S.opts.migH1=(r.opts||{}).migH1;S.opts.migH2=(r.opts||{}).migH2;S.opts.migH3=(r.opts||{}).migH3;S.opts.migH4=(r.opts||{}).migH4;applyTheme()}
+    if((r.u||0)>(S.u||0)){S.routines=r.routines||S.routines;S.weights=Object.assign({},S.weights,r.weights||{});S.notes=Object.assign({},S.notes,r.notes||{});S.opts=Object.assign({},OPTS0,S.opts,r.opts||{});S.plan=r.plan||S.plan;S.sessions=r.sessions||S.sessions;S.opts.migH1=(r.opts||{}).migH1;S.opts.migH2=(r.opts||{}).migH2;S.opts.migH3=(r.opts||{}).migH3;S.opts.migH4=(r.opts||{}).migH4;S.opts.migH5=(r.opts||{}).migH5;applyTheme()}
     (r.lib||[]).forEach(x=>{if(!S.lib.some(y=>y.id===x.id))S.lib.push(x)});
     const bm=new Map();S.body.concat(r.body||[]).forEach(x=>bm.set(x.at,x));S.body=[...bm.values()].sort((a,b)=>(a.at||0)-(b.at||0)).slice(-400)}
   cloud.st='ok';cloud.at=Date.now();migrate();
@@ -406,7 +413,7 @@ const loadable=it=>it.kg!==undefined;
 const EQ={barra:'Barra',maquina:'Máquina',mancuerna:'Mancuerna',balon:'Balón',disco:'Disco',banda:'Banda',kettlebell:'Kettlebell'};
 const eqOpts=v=>'<option value="">Tipo de peso</option>'+Object.keys(EQ).map(k=>`<option value="${k}"${v===k?' selected':''}>${EQ[k]}</option>`).join('');
 const nRounds=b=>b.rounds||1;
-const restOf=b=>b.rest>0?b.rest:Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0));
+const restOf=b=>b.rest>0?b.rest:b.t==='circuit'?Math.max(0,Math.min(600,Math.round(+S.opts.roundDef)||0)):Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0));
 const fk=n=>String(Math.round(n*100)/100).replace('.',',');
 function platesText(kg,it){
   if(it.eq!=='barra'||kg===null||kg===undefined||!(kg>0))return '';
@@ -518,7 +525,7 @@ function renderDay(d){
   d.blocks.map(b=>{
     const its=b.items||[b.item];
     const rs=(b.t==='circuit'||b.t==='interval')?
-      `<div class="rounds"><button class="step-btn" aria-label="Menos rondas" data-act="r" data-b="${b.id}" data-d="-1">−</button><b>${nRounds(b)}</b><button class="step-btn" aria-label="Más rondas" data-act="r" data-b="${b.id}" data-d="1">+</button></div>`:'';
+      `<div class="rounds"><button class="step-btn" aria-label="Menos rondas" data-act="r" data-b="${b.id}" data-d="-1">−</button><b>${nRounds(b)}</b><button class="step-btn" aria-label="Más rondas" data-act="r" data-b="${b.id}" data-d="1">+</button></div>`+(b.t==='circuit'&&nRounds(b)>1?`<div class="note">Pausa entre vueltas</div><div class="rounds"><button class="step-btn" aria-label="Menos pausa entre vueltas" data-act="rrest" data-b="${b.id}" data-d="-15">−</button><b class="rr">${mmss(restOf(b))}</b><button class="step-btn" aria-label="Más pausa entre vueltas" data-act="rrest" data-b="${b.id}" data-d="15">+</button></div>`:''):'';
     return `<section class="card block"><div class="block-head"><div><h2>${E(b.title)}</h2><div class="note">${blockSummary(b)}</div></div>${rs}</div>
       ${ed?`<button class="btn sm" data-act="editblock" data-b="${b.id}">Editar bloque</button>`:''}
       <div class="rows">${its.map(it=>`<button class="row" data-act="${ed?'editex':'detail'}" data-id="${it.id}">${media(it,'thumb')}
@@ -663,7 +670,7 @@ function parseText(txt){
       });
     });
     d.blocks=out;
-    d.blocks.forEach((b,i)=>{if(b.t==='circuit'){const g=gapAll||(b.hiit?10:0);if(g)b.gap=g;if(b.hiit&&!b.rest)b.rest=10;const nx=d.blocks[i+1],af=between||(b.hiit&&nx&&nx.hiit?300:0);if(af&&nx)b.after=af}});
+    d.blocks.forEach((b,i)=>{if(b.t==='circuit'){const g=gapAll||(b.hiit?10:0);if(g)b.gap=g;const nx=d.blocks[i+1],af=between||(b.hiit&&nx&&nx.hiit?300:0);if(af&&nx)b.after=af}});
   });
   days.forEach(d=>d.blocks.forEach(b=>delete b.hiit));
   return days.filter(d=>d.blocks.length);
@@ -878,6 +885,7 @@ function tick(){
   }
   if(run.mode==='rest'){
     if(c)c.textContent=mmss(rem);
+    if(rem===10&&run.last!==10&&run.len>=30){run.last=10;if(S.opts.coach)say('Diez segundos. Prepárate')}
     if(rem<=3&&rem>0&&run.last!==rem){run.last=rem;beep(660,120)}
     if(rem<=0){beep(990,300);next();if(!autoGo(true))render();saveRun()}
     return;
@@ -934,10 +942,10 @@ function renderRun(){
     <div class="prog"><i style="width:${(run.k/n)*100}%"></i></div>`;
   if(run.mode==='rest'){
     const nx=run.steps[run.k+1];
-    return head+`<div class="eyebrow center">${E(s.lab)}</div><div class="phase rest">${run.paused?'En pausa':s.aft?'Pausa larga':s.gp?'Cambio':'Descanso'}</div><div class="clock" id="clock">${mmss(Math.ceil(leftMs()/1000))}</div>
+    return head+`<div class="eyebrow center">${E(s.lab)}</div><div class="phase rest">${run.paused?'En pausa':s.aft?'Pausa larga':s.gp?'Cambio':s.b.t==='circuit'&&s.R>1?'Pausa entre vueltas':'Descanso'}</div><div class="clock" id="clock">${mmss(Math.ceil(leftMs()/1000))}</div>
       <div class="card nextup">${hasMedia(nx.it)?media(nx.it,'nx'):''}<div><div class="eyebrow">Sigue</div><div class="run-name" style="font-size:1.6rem">${E(nx.it.es)}</div><div class="note">${E(nx.lab)}</div></div></div>
       ${kgHtml(nx.it)}
-      <div class="pair"><button class="btn" data-act="pause">${run.paused?'▶ Seguir':'❚❚ Pausar'}</button><button class="btn" data-act="add15">+15 s</button></div><button class="btn primary big" data-act="skiprest">${s.gp?'Empezar ya':'Saltar descanso'}</button>`;
+      <div class="pair"><button class="btn" data-act="sub15">−15 s</button><button class="btn" data-act="add15">+15 s</button></div><button class="btn" data-act="pause">${run.paused?'▶ Seguir':'❚❚ Pausar'}</button><button class="btn primary big" data-act="skiprest">${s.gp?'Empezar ya':'Saltar descanso'}</button>`;
   }
   if(run.mode==='prep'){
     return head+`<div class="eyebrow center">${E(s.lab)}</div>${bigMedia(it)}<h2 class="run-name center">${E(it.es)}</h2>
@@ -980,7 +988,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='22-dic a';
+const APPV='22-dic b';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -1007,7 +1015,8 @@ function settingsSheet(){
   <button class="btn sm" data-act="testvoice">Probar voz</button>
   <label class="chk"><input type="checkbox" id="op-keep"${c('keep')}> Seguir contando con la pantalla apagada. Atención: en Android esto reproduce un audio silencioso que puede pausar o bajar el volumen de tu música u otras apps. Déjalo apagado si quieres que no las interrumpa.</label>
   <div class="eyebrow">Descanso</div>
-  <label>Descanso entre series o rondas, en segundos (0 = sin descanso, salvo el que tenga cada bloque)<input type="number" id="op-restDef" inputmode="numeric" min="0" max="600" value="${Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0))}"></label>
+  <label>Pausa entre vueltas de los circuitos y HIIT, en segundos (120 = 2 minutos)<input type="number" id="op-roundDef" inputmode="numeric" min="0" max="600" value="${Math.max(0,Math.min(600,Math.round(+S.opts.roundDef)||0))}"></label>
+  <label>Descanso entre series de fuerza, en segundos (0 = sin descanso, salvo el que tenga cada bloque)<input type="number" id="op-restDef" inputmode="numeric" min="0" max="600" value="${Math.max(0,Math.min(600,Math.round(+S.opts.restDef)||0))}"></label>
   <div class="eyebrow">Pesos</div>
   <label>Peso de tu barra en kg (para calcular los discos por lado)<input type="number" id="op-bar" inputmode="decimal" step="0.5" min="0" value="${S.opts.bar}"></label>
   <div class="eyebrow">Entre rondas</div>
@@ -1088,7 +1097,7 @@ function backupSheet(){
 function importSheet(){
   parsed=[];
   sheet(`<div class="top"><h2>Pegar rutina</h2><button class="btn ghost" data-act="close">Cerrar</button></div>
-  <p class="note">Pega el texto tal como lo tienes: "Día 1", "HIIT 1 (3 vueltas)", "Sn1 (x3)", "-Goblet (40 seg)", "4x10x70kg". En los bloques HIIT deja 10 s para cambiar de ejercicio o de vuelta y 5 min al cambiar de HIIT; para otro tiempo, escribe por ejemplo "20 seg entre ejercicios" o "3 min entre HIIT". El lector es por reglas: revisa el resultado antes de agregarlo.</p>
+  <p class="note">Pega el texto tal como lo tienes: "Día 1", "HIIT 1 (3 vueltas)", "Sn1 (x3)", "-Goblet (40 seg)", "4x10x70kg". En los bloques HIIT deja 10 s para cambiar de ejercicio, 2 min entre vueltas y 5 min al cambiar de HIIT; para otro tiempo, escribe por ejemplo "20 seg entre ejercicios" o "3 min entre HIIT". El lector es por reglas: revisa el resultado antes de agregarlo.</p>
   <div class="form"><label>Texto de la rutina<textarea id="im-t" placeholder="Día 1&#10;Sn1 (x3)&#10;-Sentadilla goblet (12 reps 20 kg)"></textarea></label>
   <button class="btn" data-act="parse">Interpretar</button></div><div id="im-prev"></div>`);
 }
@@ -1147,7 +1156,9 @@ document.addEventListener('click',e=>{
   else if(a==='skip'){next();render();saveRun()}
   else if(a==='prev'){run.k=Math.max(0,run.k-1);run.mode='ready';run.reps=null;run.paused=0;render();saveRun()}
   else if(a==='skiprest'){next();if(!autoGo(false))render();saveRun()}
-  else if(a==='add15'){run.end+=15000;tick()}
+  else if(a==='add15'){run.end+=15000;if(run.paused)render();else tick()}
+  else if(a==='sub15'){run.end=Math.max((run.paused||Date.now())+3000,run.end-15000);if(run.paused)render();else tick()}
+  else if(a==='rrest'){const b=curBlock(t.dataset.b);if(b){b.rest=Math.max(15,Math.min(600,restOf(b)+(+t.dataset.d)));persist();view.keep=true;render()}}
   else if(a==='kg'){const it=kgIt(),v=Math.max(0,Math.round(((kgOf(it)||0)+(+t.dataset.d))*10)/10);S.weights[it.id]=v;persist();$('#kgin').value=v;const pl=$('#plates');if(pl)pl.textContent=platesText(v,it)}
   else if(a==='rp'){const it=cur().it,v=Math.max(0,(run.reps!=null?run.reps:it.reps)+(+t.dataset.d));run.reps=v;$('#rpv').textContent=v}
   else if(a==='backup'){backupSheet()}
@@ -1181,6 +1192,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='nin'){const k=e.target.dataset.id,v=e.target.value.trim();if(v)S.notes[k]=v;else delete S.notes[k];persist()}
   if(e.target.id==='op-voiceText'){S.opts.voiceText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-prep'){const v=Math.round(+e.target.value);S.opts.prep=isNaN(v)?10:Math.max(0,Math.min(60,v));e.target.value=S.opts.prep;persist();return}
+  if(e.target.id==='op-roundDef'){const v=Math.round(+e.target.value);S.opts.roundDef=isNaN(v)?120:Math.max(0,Math.min(600,v));e.target.value=S.opts.roundDef;persist();render();return}
   if(e.target.id==='op-restDef'){const v=Math.round(+e.target.value);S.opts.restDef=isNaN(v)?60:Math.max(0,Math.min(600,v));e.target.value=S.opts.restDef;persist();return}
   if(e.target.id==='op-bar'){const v=parseFloat(String(e.target.value).replace(',','.'));S.opts.bar=isNaN(v)?20:Math.max(0,Math.min(60,v));e.target.value=S.opts.bar;persist();return}
   if(e.target.id==='bk-file'){const f=e.target.files[0],n=$('#bk-msg');if(!f)return;try{applyBackup(JSON.parse(await f.text()),true);closeSheet();view={name:'home'};render();aviso('Archivo importado. Se sumaron sus sesiones.')}catch(x){if(n)n.textContent='Ese archivo no es un respaldo válido.'}return}

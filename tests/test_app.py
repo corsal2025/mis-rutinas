@@ -38,13 +38,18 @@ with sync_playwright() as p:
     check('10 kg en los 7 ejercicios con carga', g.evaluate("ALL().filter(i=>i.kg===10).length") == 7)
     prev = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH2;delete x.opts.migH3;x.routines[0].blocks.slice(1).forEach(b=>{b.gap=20;b.rest=60;b.items.forEach(i=>{if(i.kg)i.kg=null})});delete x.routines[0].blocks[1].items[1].kg;x.weights['h1-swi']=16;return x})()")
     g = page(prev)
-    check('actualiza una instalación previa sin pisar pesos anotados', g.evaluate("D()[0].blocks.slice(1).map(b=>[b.gap,b.rest])") == [[10, 10], [10, 10]] and g.evaluate("ALL().filter(i=>i.kg===10).length") == 7 and g.evaluate("kgOf(find('h1-swi').it)") == 16)
+    check('actualiza una instalación previa sin pisar pesos anotados', g.evaluate("D()[0].blocks.slice(1).map(b=>[b.gap,restOf(b)])") == [[10, 120], [10, 120]] and g.evaluate("ALL().filter(i=>i.kg===10).length") == 7 and g.evaluate("kgOf(find('h1-swi').it)") == 16)
 
     # animaciones
     r = g.evaluate("(()=>{const a=DEFAULT.concat(OLD).flatMap(itemsRaw).concat(buildSteps(D()[0]).map(x=>x.it),S.lib);return [a.filter(i=>!i.gif||!LIB[i.gif]||!META[i.gif]||META[i.gif].approx).map(i=>i.es),[...new Set(a.map(i=>i.gif).concat(Object.keys(LIB)))]]})()")
     check('todos los ejercicios tienen animación exacta', not r[0], r[0]); miss = [x for x in r[1] if not (ROOT / 'gifs' / f'{x}.webp').exists()]; check('existen los archivos de animación', not miss, miss)
     o = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH4;x.routines[0].blocks[1].items[2].gif=undefined;x.routines[0].blocks[1].items[4].gif='plancha';x.routines[0].blocks[1].items[0].gif='thruster';x.lib.forEach(i=>{if(/^planch/.test(i.gif))i.gif='plancha'});return x})()")
     g = page(o); check('una instalación previa recibe las animaciones', g.evaluate("D()[0].blocks[1].items.map(i=>i.gif)") == ['thruster', 'slam', 'kbpm', 'swing', 'planchabalon'] and g.evaluate("S.lib.filter(i=>i.gif==='plancha').length") == 0)
+
+    # pausa entre vueltas elegible
+    q = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH5;delete x.opts.roundDef;x.routines[0].blocks.slice(1).forEach(b=>{b.rest=10});return x})()"); g = page(q)
+    check('la versión anterior pasa de 10 s a 2 min entre vueltas', g.evaluate("D()[0].blocks.slice(1).map(restOf)") == [120, 120])
+    g.click('[data-act=open]'); g.locator('[data-act=rrest][data-d="-15"]').first.click(); g.locator('[data-act=rrest][data-d="-15"]').first.click(); check('se elige la pausa en la rutina', g.evaluate("D()[0].blocks.slice(1).map(restOf)") == [90, 120] and not g.errs, g.errs)
 
     # datos dañados
     for n, st in {'json roto': '{"routines":[', 'día sin bloques': {'routines': [{'id': 'z', 'name': 'X'}], 'opts': {'migH1': 1}}, 'bloque sin ejercicios': {'routines': [{'id': 'z', 'blocks': [{'id': 'q', 't': 'circuit'}]}], 'opts': {'migH1': 1}}}.items():
@@ -77,7 +82,7 @@ with sync_playwright() as p:
             g.go_back(); g.clock.run_for(300); check('Atrás pregunta antes de salir', g.locator('[data-act=stay]').count() == 1); g.click('[data-act=stay]')
         g.clock.run_for(1000)
     said = g.evaluate("__said")
-    check('10 s de cambio y 5 min entre HIIT', set(v for k, v in rests.items() if k >= 9) == {10, 300} and rests[23 if 23 in rests and rests[23] == 300 else next(k for k in rests if rests[k] == 300)] == 300, rests)
+    hi = [rests.get(k) for k in range(9, 39)]; check('10 s de cambio, 2 min entre vueltas y 5 min entre HIIT', hi == ([10]*4+[120])*2+[10]*4+[300]+([10]*4+[120])*2+[10]*4+[None] or len(hi) == 30 and hi.count(120) == 4 and hi.count(300) == 1 and hi.count(10) == 24, hi)
     check('termina y guarda los 40 pasos', g.evaluate("S.log[0].items.length") == 40 and not g.errs, g.errs)
     i = next((i for i, x in enumerate(said) if x.startswith('Round 2')), -1); check('el anuncio de ronda no se corta', i >= 0 and '¡Comienza!' not in said[i + 1:i + 2], said[i:i + 3])
     check('CSV con la fecha de Chile', '2026-12-22' in g.evaluate("csvText()") and '2026-12-22' in g.evaluate("csvHist()"))
