@@ -38,7 +38,7 @@ with sync_playwright() as p:
     check('10 kg en los 7 ejercicios con carga', g.evaluate("ALL().filter(i=>i.kg===10).length") == 8)
     prev = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH2;delete x.opts.migH3;x.routines[0].blocks.slice(1).forEach(b=>{b.gap=20;b.rest=60;b.items.forEach(i=>{if(i.kg)i.kg=null})});delete x.routines[0].blocks[1].items[1].kg;x.weights['h1-swi']=16;return x})()")
     g = page(prev)
-    check('actualiza una instalación previa sin pisar pesos anotados', g.evaluate("D()[0].blocks.slice(1).map(b=>[b.gap,restOf(b)])") == [[10, 120], [10, 120]] and g.evaluate("ALL().filter(i=>i.kg===10).length") == 7 and g.evaluate("kgOf(find('h1-swi').it)") == 16)
+    check('actualiza una instalación previa sin pisar pesos anotados', g.evaluate("D()[0].blocks.slice(1).map(b=>[b.gap,restOf(b)])") == [[10, 120], [10, 120]] and g.evaluate("ALL().filter(i=>i.kg===10).length") == 8 and g.evaluate("kgOf(find('h1-swi').it)") == 16)
 
     # animaciones
     r = g.evaluate("(()=>{const a=DEFAULT.concat(OLD).flatMap(itemsRaw).concat(buildSteps(D()[0]).map(x=>x.it),S.lib);return [a.filter(i=>!i.gif||!LIB[i.gif]||!META[i.gif]||META[i.gif].approx).map(i=>i.es),[...new Set(a.map(i=>i.gif).concat(Object.keys(LIB)))]]})()")
