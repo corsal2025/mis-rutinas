@@ -34,8 +34,8 @@ with sync_playwright() as p:
     logs = [{'at': 1000, 'day': 'd1', 'dayName': 'Día 1', 'items': [{'id': 'd1-gob', 'es': 'Sentadilla goblet', 'kg': 24, 'reps': 12}]}]
     g = page({'routines': old, 'weights': {'d1-gob': 24}, 'log': logs, 'opts': {}, 'plan': {'1': 'd1', '3': 'd2', '5': 'd3'}, 'u': 5})
     s = g.evaluate("S")
-    check('migra a HIIT 1 y conserva historial', [d['id'] for d in s['routines']] == ['h1'] and s['plan'] == {'1': 'h1'} and len(s['lib']) == 36 and s['weights']['d1-gob'] == 24 and len(s['log']) == 1, s['plan'])
-    check('10 kg en los 7 ejercicios con carga', g.evaluate("ALL().filter(i=>i.kg===10).length") == 7)
+    check('migra a HIIT 1 y conserva historial', [d['id'] for d in s['routines']] == ['h1', 'h2'] and s['plan'] == {'1': 'h1'} and len(s['lib']) == 36 and s['weights']['d1-gob'] == 24 and len(s['log']) == 1, s['plan'])
+    check('10 kg en los 7 ejercicios con carga', g.evaluate("ALL().filter(i=>i.kg===10).length") == 8)
     prev = g.evaluate("(()=>{const x=clone(S);delete x.opts.migH2;delete x.opts.migH3;x.routines[0].blocks.slice(1).forEach(b=>{b.gap=20;b.rest=60;b.items.forEach(i=>{if(i.kg)i.kg=null})});delete x.routines[0].blocks[1].items[1].kg;x.weights['h1-swi']=16;return x})()")
     g = page(prev)
     check('actualiza una instalación previa sin pisar pesos anotados', g.evaluate("D()[0].blocks.slice(1).map(b=>[b.gap,restOf(b)])") == [[10, 120], [10, 120]] and g.evaluate("ALL().filter(i=>i.kg===10).length") == 7 and g.evaluate("kgOf(find('h1-swi').it)") == 16)
