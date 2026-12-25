@@ -5,7 +5,7 @@ const lerp=(a,b,s)=>a+(b-a)*s,L3=(a,b,s)=>a.map((v,i)=>lerp(v,b[i],s));
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 const wave=t=>(1-Math.cos(2*PI*t))/2;                       // 0-1-0
 const hold=(t,u=.35,h=.1)=>t<u?ease(t/u):t<u+h?1:t<2*u+h?ease(1-(t-u-h)/u):0; // sube, sostiene, baja, espera
-const S=360,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(2);R.setSize(S,S);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;const ENV=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;document.body.appendChild(R.domElement);
+const S=360,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(3);R.setSize(S,S);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;const ENV=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;document.body.appendChild(R.domElement);
 const C={skin:'#d9a07a',shirt:'#2f56e0',short:'#232936',shoe:'#f3f4f6',sole:'#e8743b',hair:'#33241c',iron:'#2b2f36',steel:'#a9b0ba',acc:'#f0a020',ball:'#e8743b',floor:'#e9ecf1',bench:'#4a5261'};
 const M=(c,r=.75,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const mats={};for(const k in C)mats[k]=M(C[k],{iron:.42,steel:.28,ball:.62,bench:.55,acc:.5}[k]||.8,{iron:.55,steel:.95}[k]||0);
@@ -226,7 +226,8 @@ const X1={g:[1,0,0]},Y1={g:[0,1,0]},Z1={g:[0,0,1]},FL={floor:1},toMid=y=>({f:(p,
 const HANDS={sentadilla:X1,militar:X1,pesomuerto:X1,rdl:X1,remobarra:X1,powerclean:X1,banca:X1,jalon:X1,kbpm:X1,swing:X1,goblet:Y1,thruster:{f:(p,k,s)=>({g:[1,0,.4*s]})},pressinc:X1,remounil:{f:(p,k)=>k==='l'?{floor:1}:{g:[0,0,1]}},estocadatras:Z1,zancada:Z1,granjero:Z1,stepup:Z1,kbrot:X1,volante:{f:(p,k,s)=>{const d=A(p.lh).sub(A(p.rh)).normalize();return{g:[-d.y,d.x,0]}}},halo:Y1,
  planchabalon:FL,planchapeso:{f:(p,k)=>p[k+'h'][1]>.052?{g:[0,0,1]}:{floor:1}},planchatalones:FL,planchaext:FL,escaladores:FL,plancha:FL,moblumbar:FL,twistpie:{f:p=>{const d=A(p.lh).sub(A(p.rh)).normalize();return{g:d.toArray()}}},estocadalat:Y1,russian:{f:p=>null,},slam:toMid(-.2),bici:X1,eliptica:Y1,cuerda:X1,remopolea:Y1,pallof:Y1,turco:{f:(p,k)=>k==='r'?{g:[1,0,0]}:p.lh[1]<.06?{floor:1,F:[.5,0,-1]}:{}}};
 HANDS.russian={f:(p,k,s)=>{const c=A(p.lh).add(A(p.rh)).multiplyScalar(.5);return{n:c.sub(A(p[k+'h'])).toArray()}}};
-window.LIST=Object.fromEntries(Object.entries(X).map(([k,v])=>[k,v.T]));window.DT=Object.fromEntries(Object.entries(X).map(([k,v])=>[k,v.dt||.06]));
+X.mobtobillo.zoom=1;
+window.LIST=Object.fromEntries(Object.entries(X).map(([k,v])=>[k,v.T]));window.DT=Object.fromEntries(Object.entries(X).map(([k,v])=>[k,(v.dt||.06)*.75]));
 
 /* piso de goma y muro difuso */
 const FT=(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#8f959d';g.fillRect(0,0,1024,1024);let r=7;const rn=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<5200;i++){g.fillStyle=['#7a8088','#a7adb5','#6b717a','#b7bcc3'][i%4];g.globalAlpha=.55;g.beginPath();g.arc(rn()*1024,rn()*1024,.8+rn()*2.4,0,7);g.fill()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(7,7);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t})();
@@ -270,11 +271,11 @@ const cv2=document.createElement('canvas');cv2.width=cv2.height=S*2;const cx=cv2
 function ang(a,b,c){return a.clone().sub(b).angleTo(c.clone().sub(b))/D}
 window.angs=(k,t)=>{X[k]&&0;G=new T.Group();HAND=HANDS[k]||{};MUT=null;X[k].f(t);HMesh.forEach(m=>m.removeFromParent());return{kn:ang(LJ.lhp,LJ.lkn,LJ.lan),hp:ang(LJ.lsh,LJ.lhp,LJ.lkn),el:ang(LJ.lsh,LJ.lel,LJ.l),ln:ang(LJ.lsh,LJ.lhp,LJ.lan)}};
 window.draw=(k,t,mode)=>{const PATH=(mode==='bien'||mode==='ang')&&TRK[k]?pathOf(k):null;const x=X[k],sc=new T.Scene();sc.background=BG;sc.environment=ENV;sc.environmentIntensity=.5;G=new T.Group();sc.add(G);HAND=HANDS[k]||{};MUT=mode==='mal'?BAD[k]:null;
-  const l=new T.DirectionalLight('#fff1e0',2.9);l.position.set(1.8,3.6,2.3);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.radius=6;l.shadow.bias=-.0005;l.shadow.normalBias=.012;Object.assign(l.shadow.camera,{left:-1.8,right:1.8,top:2.1,bottom:-1.6,near:.5,far:9});sc.add(l);
+  const l=new T.DirectionalLight('#fff1e0',2.9);l.position.set(1.8,3.6,2.3);l.castShadow=true;l.shadow.mapSize.set(4096,4096);l.shadow.radius=5;l.shadow.bias=-.0005;l.shadow.normalBias=.012;Object.assign(l.shadow.camera,{left:-1.8,right:1.8,top:2.1,bottom:-1.6,near:.5,far:9});sc.add(l);
   const r=new T.DirectionalLight('#d6e4ff',1.6);r.position.set(-2.4,2.4,-2);sc.add(r);
   const f=new T.Mesh(new T.CircleGeometry(9,60),new T.MeshStandardMaterial({map:FT,roughness:.92,envMapIntensity:.5}));f.rotation.x=-PI/2;f.receiveShadow=true;sc.add(f);sc.fog=new T.Fog('#d9dee3',4,8);
-  x.f(((t%1)+1)%1);const J=LJ;const[yaw,pi,d,c]=x.cam,cam=new T.PerspectiveCamera(36,1,.1,30),y=yaw*D,p=pi*D;cam.position.set(c[0]+d*Math.sin(y)*Math.cos(p),c[1]+d*Math.sin(p),c[2]+d*Math.cos(y)*Math.cos(p));cam.lookAt(...c);
-  R.render(sc,cam);cx.drawImage(R.domElement,0,0,S*2,S*2);
+  x.f(((t%1)+1)%1);const J=LJ;const[yaw,pi,d0,c]=x.cam,d=d0*(x.zoom||.88),cam=new T.PerspectiveCamera(36,1,.1,30),y=yaw*D,p=pi*D;cam.position.set(c[0]+d*Math.sin(y)*Math.cos(p),c[1]+d*Math.sin(p),c[2]+d*Math.cos(y)*Math.cos(p));cam.lookAt(...c);
+  R.render(sc,cam);cx.imageSmoothingQuality='high';cx.drawImage(R.domElement,0,0,S*2,S*2);
   if(PATH){cam.updateMatrixWorld();const W=S*2;arrows(cx,PATH.map(v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*W]}),TRK[k].o,TRK[k].lab)}
   if(mode&&TEC[k]){cam.updateMatrixWorld();const W=S*2,P2=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*W]},near=cam.position.x>=0?'l':'r',J2=n=>J[near+n];
     const line=(ps,co,w)=>{const q=ps.map(P2);for(const[cc,ww]of[['rgba(255,255,255,.9)',w+6],[co,w]]){cx.strokeStyle=cc;cx.lineWidth=ww;cx.lineCap=cx.lineJoin='round';cx.beginPath();q.forEach((a,i)=>i?cx.lineTo(...a):cx.moveTo(...a));cx.stroke()}for(const a of[q[0],q[q.length-1]]){cx.fillStyle=co;cx.beginPath();cx.arc(a[0],a[1],w*.95,0,7);cx.fill()}};
