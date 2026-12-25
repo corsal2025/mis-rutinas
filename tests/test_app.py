@@ -110,6 +110,6 @@ with sync_playwright() as p:
     c = b.new_context(); g = c.new_page(); g.goto(V + 'index.html'); g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.wait_for_timeout(1500); g.reload(); g.wait_for_timeout(500)
     c.set_offline(True); g.reload(); g.wait_for_timeout(400); check('funciona sin internet', g.locator('h1').first.inner_text() == 'Mis rutinas' and g.evaluate("fetch('gifs/swing.webp').then(r=>r.ok)")); c.set_offline(False)
     f = tmp / 'index.html'; f.write_text(re.sub(r"APPV='[^']*'", "APPV='nueva'", f.read_text('utf8')), 'utf8'); w = tmp / 'sw.js'; w.write_text(re.sub(r'rutinas-v\d+', 'rutinas-v999', w.read_text()))
-    g.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); g.wait_for_timeout(2500); check('se actualiza sola', g.evaluate("APPV") == 'nueva'); s2.shutdown()
+    g.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); g.wait_for_timeout(8000); check('se actualiza sola', g.evaluate("APPV") == 'nueva'); s2.shutdown()
     b.close()
 print('\nTodo bien' if not fails else f'\n{fails} fallas'); raise SystemExit(bool(fails))

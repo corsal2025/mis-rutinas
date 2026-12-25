@@ -534,7 +534,7 @@ function goBack(){
 }
 window.addEventListener('popstate',()=>{if(deep()){goBack();guard()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet'))goBack()});
-function render(){
+function render(){try{swRender()}catch(e){}
   try{render0()}catch(e){
     console.error(e);try{endTimers()}catch(x){}
     $('#app').innerHTML=`<div class="top"><h1>Algo falló</h1></div><section class="card"><p>La pantalla no se pudo mostrar, pero tus datos siguen guardados. Descarga un respaldo y vuelve al inicio.</p><p class="note">${E(e&&e.message)}</p><div class="form"><button class="btn primary" data-act="dlbk">Descargar respaldo</button><button class="btn" data-act="reload">Volver a cargar</button></div></section>`}
@@ -566,7 +566,7 @@ function renderHome(){
       <div class="acts"><button class="btn" data-act="open" data-i="${i}">Ver rutina</button>
       <button class="btn primary" data-act="start" data-i="${i}">Entrenar</button></div></section>`}).join('')+
   `<button class="btn" data-act="newday">+ Nuevo día</button>
-  <div class="tools"><button class="btn sm" data-act="lib">Biblioteca</button><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button><button class="btn sm" data-act="body">Cuerpo</button><button class="btn sm" data-act="settings">Ajustes</button><button class="btn sm" data-act="csv">Exportar CSV</button></div>
+  <div class="tools"><button class="btn sm" data-act="lib">Biblioteca</button><button class="btn sm" data-act="prog">Progreso</button><button class="btn sm" data-act="import">Pegar rutina</button><button class="btn sm" data-act="backup">Respaldo</button><button class="btn sm" data-act="body">Cuerpo</button><button class="btn sm" data-act="settings">Ajustes</button><button class="btn sm" data-act="csv">Exportar CSV</button><button class="btn sm" data-act="swtoggle">Cronómetro</button></div>
   <p class="note">Las animaciones son propias de la app y muestran el recorrido; ante una duda de técnica, manda tu entrenador. Puedes poner tu propio GIF o video en cada ejercicio, desde Ver rutina → Editar.</p>`;
 }
 function renderDay(d){
@@ -1061,7 +1061,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='25-dic a';
+const APPV='25-dic b';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -1295,8 +1295,10 @@ document.addEventListener('input',e=>{if(e.target.id==='lib-q'){const b=e.target
 const swMs=()=>SW.acc+(SW.on?Date.now()-SW.t0:0);
 const swFmt=()=>{const ms=swMs(),s=Math.floor(ms/1000),d=Math.floor(ms%1000/100);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+d};
 function swRender(){
+  /* solo aparece si lo abriste o está contando, y nunca encima del entrenamiento */
+  if(run||!(SW.open||SW.on||SW.acc)){$('#sw').innerHTML='';return}
   $('#sw').innerHTML=(SW.open?`<div class="swp"><div class="swt" id="swt">${swFmt()}</div><div class="pair"><button class="btn primary" data-act="swgo">${SW.on?'Pausar':(SW.acc?'Seguir':'Iniciar')}</button><button class="btn" data-act="swreset">Reiniciar</button></div></div>`:'')+
-  `<button class="swb${SW.on?' on':''}" data-act="swtoggle" aria-label="Cronómetro libre">${SW.on||SW.acc?`<span id="swm">${swFmt().slice(0,-2)}</span>`:'Crono'}</button>`;
+  `<button class="swb${SW.on?' on':''}" data-act="swtoggle" aria-label="Cronómetro libre">${SW.on||SW.acc?`<span id="swm">${swFmt().slice(0,-2)}</span>`:(SW.open?'Cerrar':'Crono')}</button>`;
 }
 setInterval(()=>{if(SW.on){const t=$('#swt');if(t)t.textContent=swFmt();const m=$('#swm');if(m)m.textContent=swFmt().slice(0,-2)}},200);
 document.addEventListener('click',e=>{
