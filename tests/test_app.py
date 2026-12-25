@@ -1,3 +1,4 @@
+import sys
 """Pruebas de la app en un navegador real (tamaño celular).
 Uso: pip install playwright && playwright install chromium && python tests/test_app.py
 Con Chrome ya instalado: CHROME=/ruta/a/chrome python tests/test_app.py"""
@@ -105,11 +106,12 @@ with sync_playwright() as p:
     for w in (320, 360, 412):
         g = page(w=w); r = g.evaluate("(()=>{let m=0;for(const v of ['home','prog','lib','body']){view={name:v};render();m=Math.max(m,document.documentElement.scrollWidth)}view={name:'day',day:0,edit:true};render();return Math.max(m,document.documentElement.scrollWidth)})()"); check(f'sin desborde a {w} px', r == w, r)
 
+    import subprocess; check('sw.js al día (python3 tools/sw_build.py)', subprocess.run([sys.executable, str(ROOT / 'tools/sw_build.py'), '--check']).returncode == 0)
     # sin internet y actualización automática de la app instalada
     tmp = Path(tempfile.mkdtemp()) / 'app'; shutil.copytree(ROOT, tmp, ignore=shutil.ignore_patterns('.git', 'tests')); s2, V = serve(tmp)
     c = b.new_context(); g = c.new_page(); g.goto(V + 'index.html'); g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.wait_for_timeout(1500); g.reload(); g.wait_for_timeout(500)
     c.set_offline(True); g.reload(); g.wait_for_timeout(400); check('funciona sin internet', g.locator('h1').first.inner_text() == 'Mis rutinas' and g.evaluate("fetch('gifs/swing.webp').then(r=>r.ok)")); c.set_offline(False)
-    f = tmp / 'index.html'; f.write_text(re.sub(r"APPV='[^']*'", "APPV='nueva'", f.read_text('utf8')), 'utf8'); w = tmp / 'sw.js'; w.write_text(re.sub(r'rutinas-v\d+', 'rutinas-v999', w.read_text()))
+    f = tmp / 'index.html'; f.write_text(re.sub(r"APPV='[^']*'", "APPV='nueva'", f.read_text('utf8')), 'utf8'); w = tmp / 'sw.js'; w.write_text(re.sub(r'rutinas-app-\w+', 'rutinas-app-nueva', w.read_text('utf8')), 'utf8')
     g.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); g.wait_for_timeout(8000); check('se actualiza sola', g.evaluate("APPV") == 'nueva'); s2.shutdown()
     b.close()
 print('\nTodo bien' if not fails else f'\n{fails} fallas'); raise SystemExit(bool(fails))

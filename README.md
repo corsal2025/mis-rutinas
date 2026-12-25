@@ -18,7 +18,10 @@ App de entrenamiento para el celular (PWA). Todo el código está en `index.html
 4. Editar `index.html`, recargar con Ctrl+F5 y, al terminar, `git add -A`, `git commit` y `git push`.
 
 ## Pruebas
-`pip install playwright && playwright install chromium && python tests/test_app.py`. Correrlas antes de cada `git push`. Al publicar una versión, cambiar `APPV` en `index.html` y el número de `rutinas-vN` en `sw.js`.
+`pip install playwright && playwright install chromium && python tests/test_app.py`. Correrlas antes de cada `git push`. Al publicar una versión, subir `APPV` en `index.html`; si cambió algo en `gifs/`, `tec/`, `voz/` o `icons/`, ejecutar además `python3 tools/sw_build.py`. El único fallo conocido es la voz de "Estocada búlgara", sin grabar.
+
+## Al cambiar animaciones, voz o iconos
+Ejecutar `python3 tools/sw_build.py` antes del commit. Regenera `sw.js` (no se edita a mano) con la huella de cada archivo, y así el celular solo baja lo que cambió.
 
 ## Notas
 - Los datos del usuario (rutinas, historial, ajustes) se guardan en el navegador de cada dispositivo, con copias internas y respaldo en archivo desde Ajustes > Respaldo. No están en este repositorio.
