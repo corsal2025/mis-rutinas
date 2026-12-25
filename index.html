@@ -335,7 +335,7 @@ function migrate6(){
 }
 /* 24-dic-2026: la estocada búlgara del Día 2 pasa a su animación propia */
 function migrate7(){
-  if(S.opts.migH7)return;S.opts.migH7=1;
+  if(S.opts.migH7)return;S.opts.migH7=1;snapBefore();
   S.routines.flatMap(itemsRaw).concat(S.lib).forEach(i=>{if(/b[uú]lgar/i.test(i.es||'')&&(!i.gif||i.gif==='estocadatras'||i.gif==='estocada')){i.gif='bulgara';if(/^La animación es de la estocada trasera/.test(i.note||''))delete i.note}});
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
 }
