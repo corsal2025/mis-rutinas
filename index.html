@@ -78,6 +78,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .strip div{flex:1;text-align:center;font-size:.75rem;color:var(--mute);font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}
 .strip i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:block}
 .strip small{font-size:.62rem;font-weight:500;opacity:.8;min-height:.8em}
+.strip .fer{color:var(--hard);opacity:1;font-weight:700}
+.mover{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:600;color:var(--mute)}.mover select{font:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 12px;width:100%}
 .strip i.on{background:var(--soft);border-color:var(--soft)}
 .strip div.today{color:var(--ink)}
 .form{display:flex;flex-direction:column;gap:10px}
@@ -266,13 +268,13 @@ function sane(o){
   o.body=arr(o.body).filter(x=>x&&+x.at>0);o.body.forEach(b=>['kg','cintura','pecho','brazo','muslo'].forEach(k=>num(b,k,1000)));
   o.lib=arr(o.lib).map(item).filter(Boolean);
   o.weights=obj(o.weights);for(const k in o.weights){const v=o.weights[k];if(v!==null&&!(isFinite(+v)&&+v>=0))delete o.weights[k];else if(v!==null)o.weights[k]=+v}
-  o.notes=obj(o.notes);o.opts=obj(o.opts);o.plan=obj(o.plan);
+  o.notes=obj(o.notes);o.opts=obj(o.opts);o.plan=obj(o.plan);o.mv=obj(o.mv);for(const k in o.mv)if(!/^\d{4}-\d\d-\d\d$/.test(k)||typeof o.mv[k]!=='string')delete o.mv[k];
   return o}
 {const plan0=S.plan;if(S.routines){sane(S);if(!plan0)delete S.plan}}
 if(!S.routines)S.routines=clone(DEFAULT);
 S.opts=Object.assign(OPTS0,S.opts||{});S.notes=S.notes||{};
 if(!S.opts.keepMig){S.opts.keep=false;S.opts.keepMig=1}
-S.body=S.body||[];S.plan=S.plan||{1:'h1'};S.lib=S.lib||[];
+S.body=S.body||[];S.plan=S.plan||{1:'h1',3:'h2'};S.mv=S.mv||{};S.lib=S.lib||[];
 if(JSON.stringify(S.plan)===JSON.stringify({0:'d1',2:'d2',4:'d3'}))S.plan={1:'d1',3:'d2',5:'d3'};
 /* ---------- biblioteca de ejercicios ---------- */
 const libKey=n=>String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -300,7 +302,7 @@ function useLib(id,b){const it=S.lib.find(x=>x.id===id);if(!it||!b||!b.items)ret
 /* El 21-dic-2026 las rutinas antiguas se cambiaron por las nuevas (Día 1 = HIIT 1). Una sola vez, con copia previa. */
 function migrate(){
   migrate1();migrate3();migrate4();
-  migrate6();migrate7();
+  migrate6();migrate7();migrate8();
   if(S.opts.migH2){migrate5();return}S.opts.migH2=1;
   const d=S.routines.find(x=>x.id==='h1');if(d)d.blocks.forEach(b=>{if(/^h1[bc]$/.test(b.id)&&b.gap===20){b.gap=10;if(b.rest===60)b.rest=0}(b.items||[]).forEach(i=>{if(i.id==='h1-lev'&&/quedó cortado/.test(i.note||''))delete i.note})});
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
@@ -337,6 +339,11 @@ function migrate6(){
 function migrate7(){
   if(S.opts.migH7)return;S.opts.migH7=1;snapBefore();
   S.routines.flatMap(itemsRaw).concat(S.lib).forEach(i=>{if(/b[uú]lgar/i.test(i.es||'')&&(!i.gif||i.gif==='estocadatras'||i.gif==='estocada')){i.gif='bulgara';if(/^La animación es de la estocada trasera/.test(i.note||''))delete i.note}});
+  try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
+}
+function migrate8(){
+  if(S.opts.migH8)return;S.opts.migH8=1;snapBefore();
+  const has=id=>S.routines.some(d=>d.id===id);S.plan={};[[1,'h1'],[3,'h2'],[5,'h3']].forEach(([w,id])=>{if(has(id))S.plan[w]=id});
   try{localStorage.setItem('rutina-v2',JSON.stringify(S))}catch(e){}
 }
 function migrate1(){
@@ -403,7 +410,7 @@ function cloudPush(){
   const m=new Map();S.log.concat(rl).forEach(x=>m.set(x.at,x));S.log=[...m.values()].sort((a,b)=>a.at-b.at);
   cloud.logs=new Set(rl.map(x=>x.at));
   if(snap.exists){const r0=snap.data()||{},r=r0.routines?sane(clone(r0)):{u:0,opts:{},lib:[],body:[]};
-    if((r.u||0)>(S.u||0)){S.routines=r.routines||S.routines;S.weights=Object.assign({},S.weights,r.weights||{});S.notes=Object.assign({},S.notes,r.notes||{});S.opts=Object.assign({},OPTS0,S.opts,r.opts||{});S.plan=r.plan||S.plan;S.sessions=r.sessions||S.sessions;S.opts.migH1=(r.opts||{}).migH1;S.opts.migH2=(r.opts||{}).migH2;S.opts.migH3=(r.opts||{}).migH3;S.opts.migH4=(r.opts||{}).migH4;S.opts.migH5=(r.opts||{}).migH5;applyTheme()}
+    if((r.u||0)>(S.u||0)){S.routines=r.routines||S.routines;S.weights=Object.assign({},S.weights,r.weights||{});S.notes=Object.assign({},S.notes,r.notes||{});S.opts=Object.assign({},OPTS0,S.opts,r.opts||{});S.plan=r.plan||S.plan;S.mv=r.mv||{};S.sessions=r.sessions||S.sessions;S.opts.migH1=(r.opts||{}).migH1;S.opts.migH2=(r.opts||{}).migH2;S.opts.migH3=(r.opts||{}).migH3;S.opts.migH4=(r.opts||{}).migH4;S.opts.migH5=(r.opts||{}).migH5;applyTheme()}
     (r.lib||[]).forEach(x=>{if(!S.lib.some(y=>y.id===x.id))S.lib.push(x)});
     const bm=new Map();S.body.concat(r.body||[]).forEach(x=>bm.set(x.at,x));S.body=[...bm.values()].sort((a,b)=>(a.at||0)-(b.at||0)).slice(-400)}
   cloud.st='ok';cloud.at=Date.now();migrate();
@@ -414,12 +421,12 @@ async function guardarArchivo(nombre,texto){
   try{const d=await (window.claude&&window.claude.use?window.claude.use('downloads'):null);if(d){await d.save({filename:nombre,data:texto});return true}}catch(e){if(e&&e.code==='declined')return false}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:/\.csv$/.test(nombre)?'text/csv':'application/json'}));a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}catch(e){return false}
 }
-const bk=()=>({v:2,u:S.u,routines:S.routines,weights:S.weights,log:S.log,notes:S.notes,opts:S.opts,body:S.body,lib:S.lib,plan:S.plan,sessions:S.sessions});
+const bk=()=>({v:2,u:S.u,routines:S.routines,weights:S.weights,log:S.log,notes:S.notes,opts:S.opts,body:S.body,lib:S.lib,plan:S.plan,mv:S.mv,sessions:S.sessions});
 function applyBackup(j,union){
   if(!j||!Array.isArray(j.routines))throw 0;
   j=clone(j);const hadPlan=j.plan,hadLib=j.lib;sane(j);if(!hadPlan)delete j.plan;if(!hadLib)delete j.lib;
   snapBefore();
-  S.routines=j.routines;S.weights=j.weights||{};S.notes=j.notes||{};S.lib=j.lib||S.lib;S.opts=Object.assign({},OPTS0,j.opts||{});S.plan=j.plan||S.plan;S.sessions=j.sessions||S.sessions||[];
+  S.routines=j.routines;S.weights=j.weights||{};S.notes=j.notes||{};S.lib=j.lib||S.lib;S.opts=Object.assign({},OPTS0,j.opts||{});S.plan=j.plan||S.plan;S.mv=j.mv||{};S.sessions=j.sessions||S.sessions||[];
   if(union){const m=new Map();S.log.concat(j.log||[]).forEach(x=>m.set(x.at,x));S.log=[...m.values()].sort((a,b)=>a.at-b.at);const b=new Map();S.body.concat(j.body||[]).forEach(x=>b.set(x.at,x));S.body=[...b.values()].sort((a,b)=>(a.at||0)-(b.at||0))}
   else{S.log=j.log||[];S.body=j.body||[]}
   S.opts.migH1=1;applyTheme();persist();
@@ -507,16 +514,37 @@ function dayLast(d){
   const a=S.log.filter(x=>x.day===d.id).map(x=>x.at).concat(S.sessions.filter(x=>x.day===d.id).map(x=>x.at));
   return a.length?new Date(Math.max(...a)).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}):'';
 }
+/* feriados nacionales de Chile (revisar cada año) y cambios de fecha puntuales: S.mv['2026-12-31']='' (libre) o id del día */
+const FER={'2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-03-26':'Viernes Santo','2027-03-27':'Sábado Santo','2027-05-01':'Día del Trabajo','2027-05-21':'Glorias Navales','2027-06-21':'Pueblos Indígenas','2027-06-28':'San Pedro y San Pablo','2027-07-16':'Virgen del Carmen','2027-08-15':'Asunción de la Virgen','2027-09-17':'Fiestas Patrias','2027-09-18':'Independencia Nacional','2027-09-19':'Glorias del Ejército','2027-10-11':'Encuentro de Dos Mundos','2027-10-31':'Iglesias Evangélicas','2027-11-01':'Todos los Santos','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'};
+const DN=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const enDias=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+k)};
+const wd=d=>(d.getDay()+6)%7;
+function planOn(d){const k=hoy(d),id=k in S.mv?S.mv[k]:S.plan[wd(d)];return D().find(x=>x.id===id)||null}
+const entrenado=d=>S.log.concat(S.sessions).some(x=>hoy(new Date(x.at))===hoy(d));
+function moverPlan(from,to){
+  const a=new Date(from+'T12:00'),b=new Date(to+'T12:00'),x=planOn(a);if(!x||planOn(b))return false;
+  S.mv[to]=x.id;S.mv[from]='';
+  const lim=hoy(enDias(-14));for(const k in S.mv)if(k<lim)delete S.mv[k];
+  [from,to].forEach(k=>{const w=wd(new Date(k+'T12:00'));if((S.plan[w]||'')===S.mv[k])delete S.mv[k]});
+  persist();return true;
+}
+const nomDia=(k,d)=>(k===0?'hoy, ':k===1?'mañana, ':'')+DN[wd(d)]+' '+d.getDate();
 function todayCard(){
-  const dow=(new Date().getDay()+6)%7,id=S.plan[dow],i=D().findIndex(d=>d.id===id);
-  if(i<0){let nx='';for(let k=1;k<7&&!nx;k++){const w=(dow+k)%7,d=D().find(x=>x.id===S.plan[w]);if(d)nx=(k===1?'Mañana':'El '+['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][w])+' toca <b>'+E(d.name)+'</b>'+(d.sub?' ('+E(d.sub)+')':'')+'.'}
-    return `<div class="meta center">Hoy es descanso. ${nx||'Asigna tus días en Ajustes.'}</div>`}
-  return `<div class="meta center">Hoy toca: <b>${E(D()[i].name)}</b></div><button class="btn primary" data-act="start" data-i="${i}">Entrenar ${E(D()[i].name)}</button>`;
+  const n0=enDias(0),listo=entrenado(n0);let k=-1,x=null;
+  for(let i=listo?1:0;i<14&&!x;i++){x=planOn(enDias(i));if(x)k=i}
+  const fh=FER[hoy(n0)],pre=fh?`<div class="meta center">Hoy es feriado: ${E(fh)}.</div>`:'';
+  if(!x)return pre+'<div class="meta center">'+(listo?'Ya entrenaste hoy.':'Hoy es descanso.')+' Asigna tus días en Ajustes.</div>';
+  const d=enDias(k),f=FER[hoy(d)],i=D().indexOf(x);
+  let op='';for(let j=0;j<10;j++){const t=enDias(j);if(j===k||planOn(t)||(j===0&&listo))continue;op+=`<option value="${hoy(t)}">${E(nomDia(j,t))}${FER[hoy(t)]?' (feriado)':''}</option>`}
+  const cam=Object.keys(S.mv).some(q=>q>=hoy(n0));
+  const mv=`<label class="mover"><span>Correr ${E(x.name)} a otro día</span><select id="mv-to" data-from="${hoy(d)}"><option value="">${E(nomDia(k,d))}</option>${op}</select></label>${cam?'<button class="btn sm" data-act="mvreset">Volver al plan normal</button>':''}`;
+  if(k===0)return pre+`<div class="meta center">Hoy toca: <b>${E(x.name)}</b></div><button class="btn primary" data-act="start" data-i="${i}">Entrenar ${E(x.name)}</button>`+mv;
+  return pre+`<div class="meta center">${listo?'Ya entrenaste hoy.':'Hoy es descanso.'} ${k===1?'Mañana':'El '+DN[wd(d)]+' '+d.getDate()} toca <b>${E(x.name)}</b>${x.sub?' ('+E(x.sub)+')':''}.${f?' Ese día es feriado: '+E(f)+'.':''}</div>`+mv;
 }
 function weekStrip(){
   const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow).getTime();
   const done=new Set(S.log.concat(S.sessions).map(x=>Math.floor((x.at-mon)/864e5)).filter(i=>i>=0&&i<7));
-  return '<div class="strip">'+'LMXJVSD'.split('').map((l,i)=>`<div class="${i===dow?'today':''}"><i class="${done.has(i)?'on':''}"></i>${l}<small>${S.plan[i]?(D().find(d=>d.id===S.plan[i])||{name:''}).name.replace(/^Día /,'D'):'·'}</small></div>`).join('')+'</div>'
+  return '<div class="strip">'+'LMXJVSD'.split('').map((l,i)=>`<div class="${i===dow?'today':''}"><i class="${done.has(i)?'on':''}"></i>${l}<small>${(p=>p?E(p.name.replace(/^Día /,'D')):'·')(planOn(enDias(i-dow)))}</small>${FER[hoy(enDias(i-dow))]?'<small class="fer">feriado</small>':''}</div>`).join('')+'</div>'
    +`<div class="meta center">${done.size} día${done.size===1?'':'s'} entrenado${done.size===1?'':'s'} esta semana</div>`;
 }
 
@@ -1061,7 +1089,7 @@ function suggest(it){
   for(const s of ses){const r=s.items.filter(x=>x.id===it.id);if(!r.every(x=>x.reps>=it.reps&&x.kg===cur))return null}
   return Math.round((cur+2.5)*10)/10;
 }
-const APPV='25-dic b';
+const APPV='25-dic c';
 function voiceInner(){
   let all=[],vs=[];try{all=speechSynthesis.getVoices()||[];vs=all.filter(v=>/^(es|spa)/i.test(v.lang))}catch(e){}
   const cl=vs.some(v=>/^(es|spa)[-_](CL|CHL)/i.test(v.lang)),cur=pickVoice('es');
@@ -1225,6 +1253,7 @@ document.addEventListener('click',e=>{
   else if(a==='testvoice'){const i=$('#op-voiceText');say((i&&i.value.trim())||'¡Comienza!')}
   else if(a==='testround'){const l=roundLine(2,3,($('#op-roundStyle')||{}).value||S.opts.roundStyle,($('#op-roundText')||{}).value||S.opts.roundText);if(($('#op-roundStyle')||{}).value==='file')sfx('round-sfx');else if(l)say(l[0],l[1],false,l[2])}
   else if(a==='rescanvoices'){try{speechSynthesis.getVoices()}catch(e){}refreshVoiceBox();setTimeout(refreshVoiceBox,1200)}
+  else if(a==='mvreset'){const h=hoy();for(const k in S.mv)if(k>=h)delete S.mv[k];persist();render()}
   else if(a==='rmroundsfx'){mediaDel('round-sfx').then(()=>settingsSheet())}
   else if(a==='rmsong'){mediaDel('song-final').then(()=>settingsSheet())}
   else if(a==='stopmusic'){stopMusic()}
@@ -1282,6 +1311,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='op-roundText'){S.opts.roundText=e.target.value.trim().slice(0,80);persist();return}
   if(e.target.id==='op-songfile'){const f=e.target.files[0],n=$('#op-songnote');if(!f)return;if(f.size>15*1024*1024){n.textContent='Pesa más de 15 MB. Usa uno más liviano.';return}n.textContent=(await mediaPut('song-final',f))?'Guardada en este dispositivo.':'No se pudo guardar en este navegador.';settingsSheet();return}
   if(e.target.id==='op-theme'){S.opts.theme=e.target.value;applyTheme();persist();return}
+  if(e.target.id==='mv-to'){if(e.target.value)moverPlan(e.target.dataset.from,e.target.value);render();return}
   if(/^pl-\d$/.test(e.target.id)){const i=+e.target.id.slice(3);if(e.target.value)S.plan[i]=e.target.value;else delete S.plan[i];persist();return}
   if(/^op-/.test(e.target.id)){S.opts[e.target.id.slice(3)]=e.target.checked;persist()}
   if(e.target.id==='ef-file'&&e.target.files[0]){
